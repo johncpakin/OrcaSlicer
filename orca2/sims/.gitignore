@@ -1,0 +1,7 @@
+moonsim/.venv/
+moonsim/.pytest_cache/
+moonsim/**/__pycache__/
+octoprint/venv/
+octoprint/basedir/
+octoprint/run/
+.run/

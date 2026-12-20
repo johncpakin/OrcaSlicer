@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[project]
+name = "orca2d"
+version = "0.1.0"
+description = "Orca v2 sidecar: library, journal and web UI backend for OrcaSlicer"
+requires-python = ">=3.12"
+license = "AGPL-3.0-or-later"
+# Pinned set lives in orca2d/requirements.txt (what orca2d.boot installs); keep these in step.
+dependencies = [
+    "starlette==1.10.0",
+    "uvicorn==0.54.0",
+    "websockets==17.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0", "httpx2==2.16.0"]
+
+[project.scripts]
+orca2d = "orca2d.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+orca2d = ["static/*", "migrations/*.sql", "requirements.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Served at /app/ when orca2/web/dist is not built. Proves the tab -> orca2d data path. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orca v2</title>
+<style>
+  :root { color-scheme: light dark; font: 13px/1.4 -apple-system, system-ui, sans-serif; }
+  body { margin: 16px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid #8884; }
+  code { font-size: 12px; }
+  .muted { opacity: .6; }
+</style></head>
+<body>
+<h2 id="title">Orca v2</h2>
+<p class="muted">Web UI not built (<code>orca2/web/dist</code>). This is orca2d's built-in placeholder.</p>
+<p id="health" class="muted">connecting…</p>
+<table><thead><tr><th>#</th><th>When</th><th>Trigger</th><th>Printer / process</th><th>Time</th><th>Filament</th><th>Prints</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<script>
+(function () {
+  var params = new URLSearchParams(location.hash.slice(1));
+  var token = params.get("token") || sessionStorage.getItem("orca2.token") || "";
+  try { sessionStorage.setItem("orca2.token", token); } catch (e) {}
+  if (params.get("token")) history.replaceState(null, "", location.pathname + location.search);
+  var page = params.get("page") || "library";
+  document.getElementById("title").textContent = "Orca v2 — " + page;
+  var h = { "Authorization": "Bearer " + token };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function load() {
+    fetch("/health", { headers: h }).then(function (r) { return r.json(); }).then(function (j) {
+      document.getElementById("health").textContent = "orca2d " + j.version + " · schema v" + j.schema_version + " · " + j.db_path;
+    }).catch(function (e) { document.getElementById("health").textContent = "orca2d unreachable: " + e; });
+    fetch("/api/v1/journal?limit=50", { headers: h }).then(function (r) { return r.json(); }).then(function (j) {
+      document.getElementById("rows").innerHTML = (j.items || []).map(function (s) {
+        return "<tr><td>" + s.id + "</td><td>" + esc(s.created_at) + "</td><td>" + esc(s.trigger) + "</td><td>" +
+          esc(s.printer_settings_id) + "<br><span class=muted>" + esc(s.print_settings_id) + "</span></td><td>" +
+          (s.est_time_s ? Math.round(s.est_time_s / 60) + " min" : "") + "</td><td>" +
+          (s.filament_used_g != null ? s.filament_used_g + " g" : "") + "</td><td>" +
+          esc((s.prints || []).map(function (p) { return p.state; }).join(", ")) + "</td></tr>";
+      }).join("") || "<tr><td colspan=7 class=muted>No slices yet. Slice something in Prepare.</td></tr>";
+    });
+  }
+  load();
+  try {
+    var ws = new WebSocket(location.origin.replace("http", "ws") + "/events?token=" + encodeURIComponent(token));
+    ws.onmessage = function (ev) { var m = JSON.parse(ev.data); if (m.kind && m.kind.indexOf("journal.") === 0) load(); };
+  } catch (e) {}
+})();
+</script>
+</body></html>

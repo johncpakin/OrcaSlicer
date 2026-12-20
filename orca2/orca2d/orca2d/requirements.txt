@@ -1,0 +1,10 @@
+# orca2d runtime dependencies, pinned (installed by orca2d.boot into <data_dir>/orca2/venv).
+# Changing this file makes boot reinstall on the next launch. Dev/test extras: ../requirements-dev.txt
+starlette==1.10.0
+anyio==4.15.1
+idna==3.20
+typing-extensions==4.16.0
+uvicorn==0.54.0
+click==8.5.0
+h11==0.16.0
+websockets==17.3

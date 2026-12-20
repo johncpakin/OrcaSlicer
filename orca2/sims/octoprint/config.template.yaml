@@ -1,0 +1,92 @@
+# OctoPrint headless config for the Orca v2 simulator. install.sh substitutes __API_KEY__ / __PORT__.
+accessControl:
+  enabled: true
+  autologinLocal: true
+  autologinAs: orca
+  localNetworks:
+    - 127.0.0.0/8
+    - ::1/128
+api:
+  key: __API_KEY__
+  allowCrossOrigin: true
+appearance:
+  name: octoprint-sim
+devel:
+  virtualPrinter:
+    enabled: true
+    sendWait: true
+    waitInterval: 1.0
+    okAfterResend: true
+    simulateReset: true
+    supportM112: true
+    throttle: 0.0005
+    rxBuffer: 64
+    commandBuffer: 4
+    capabilities:
+      AUTOREPORT_TEMP: true
+plugins:
+  _disabled:
+    - announcements
+    - softwareupdate
+    - pluginmanager
+    - tracking
+  virtual_printer:
+    enabled: true
+    sendWait: true
+    waitInterval: 1.0
+    simulateReset: true
+    supportM112: true
+    throttle: 0.0005
+    rxBuffer: 64
+    commandBuffer: 4
+    okAfterResend: true
+    okBeforeCommandOutput: false
+    reprapfwM114: false
+    capabilities:
+      AUTOREPORT_TEMP: true
+      AUTOREPORT_SD_STATUS: true
+      EMERGENCY_PARSER: true
+  tracking:
+    enabled: false
+  errortracking:
+    enabled: false
+  announcements:
+    enabled: false
+  discovery:
+    publicPort: __PORT__
+serial:
+  autoconnect: true
+  port: VIRTUAL
+  baudrate: 115200
+  timeout:
+    temperature: 5
+    temperatureAutoreport: 2
+server:
+  host: 127.0.0.1
+  port: __PORT__
+  firstRun: false
+  seenWizards:
+    corewizard: 4
+    tracking: null
+    backup: null
+    softwareupdate: null
+  onlineCheck:
+    enabled: false
+  pluginBlacklist:
+    enabled: false
+  allowFraming: true
+  commands:
+    serverRestartCommand: null
+    systemShutdownCommand: null
+    systemRestartCommand: null
+feature:
+  sdSupport: false
+  temperatureGraph: true
+  printStartConfirmation: false
+  printCancelConfirmation: false
+webcam:
+  webcamEnabled: true
+  # point the Device (Web) tab's camera at the U1 moonsim's generated feed
+  stream: http://127.0.0.1:7125/webcam/?action=stream
+  snapshot: http://127.0.0.1:7125/webcam/?action=snapshot
+  timelapseEnabled: false
