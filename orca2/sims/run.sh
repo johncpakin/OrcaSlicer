@@ -10,12 +10,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUN="$HERE/.run"; mkdir -p "$RUN"
 U1_PORT="${U1_PORT:-7125}"; VORON_PORT="${VORON_PORT:-7126}"; OCTOPRINT_PORT="${OCTOPRINT_PORT:-5001}"
 TIME_SCALE="${TIME_SCALE:-60}"
-KEY_ARGS=""; [ -n "${MOONSIM_API_KEY:-}" ] && KEY_ARGS="--api-key $MOONSIM_API_KEY"
+KEY_ARGS=(); [ -n "${MOONSIM_API_KEY:-}" ] && KEY_ARGS=(--api-key "$MOONSIM_API_KEY")
 
 moonsim_start() { # name profile port
   local name=$1 profile=$2 port=$3 pidf="$RUN/$1.pid"
   if [ -f "$pidf" ] && kill -0 "$(cat "$pidf")" 2>/dev/null; then echo "$name already running (pid $(cat "$pidf")) on :$port"; return; fi
-  ( cd "$HERE/moonsim" && nohup uv run --quiet python -m moonsim --profile "$profile" --port "$port" --time-scale "$TIME_SCALE" $KEY_ARGS \
+  ( cd "$HERE/moonsim" && nohup uv run --quiet python -m moonsim --profile "$profile" --port "$port" --time-scale "$TIME_SCALE" ${KEY_ARGS[@]+"${KEY_ARGS[@]}"} \
       > "$RUN/$name.log" 2>&1 & echo $! > "$pidf" )
   for _ in $(seq 1 30); do curl -fsS "http://127.0.0.1:$port/server/info" ${MOONSIM_API_KEY:+-H "X-Api-Key: $MOONSIM_API_KEY"} >/dev/null 2>&1 && { echo "$name up on http://127.0.0.1:$port (pid $(cat "$pidf"), profile $profile, ${TIME_SCALE}x)"; return; }; sleep 0.3; done
   echo "$name failed to start; see $RUN/$name.log"; return 1

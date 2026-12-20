@@ -233,7 +233,7 @@ function build_slicer() {
         ORCA2_HELPER="${PROJECT_DIR}/orca2/dist/orca2/orca2d/orca2d"
         if [ -f "${ORCA2_HELPER}" ]; then
             ORCA2_HELPER_ARCHS="$(lipo -archs "${ORCA2_HELPER}" 2>/dev/null || true)"
-            if printf '%s\n' ${ORCA2_HELPER_ARCHS} | grep -qx "${_ARCH}"; then
+            if [[ " ${ORCA2_HELPER_ARCHS} " == *" ${_ARCH} "* ]]; then
                 cp -R "${PROJECT_DIR}/orca2/dist/orca2" "./Snapmaker Orca.app/Contents/Resources/orca2"
             else
                 echo "Skipping orca2: the helper is built for '${ORCA2_HELPER_ARCHS:-unknown}', this bundle is ${_ARCH}"

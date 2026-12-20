@@ -36,7 +36,7 @@ if [ -x "$ORCA" ]; then
       --load-filaments "$P/filament/Generic PLA @U1 0.4 nozzle.json" \
       --slice 0 --export-slicedata "$OUT/slicedata" --outputdir "$OUT" \
       "$REPO/resources/handy_models/$MODEL" > "$OUT/slice.log" 2>&1 ) || { tail -20 "$OUT/slice.log"; echo "slice failed"; exit 1; }
-  [ -f "$GCODE" ] || GCODE="$(ls -t "$OUT"/*.gcode | head -1)"
+  [ -f "$GCODE" ] || GCODE="$(find "$OUT" -maxdepth 1 -name '*.gcode' -print0 | xargs -0 ls -t 2>/dev/null | head -1)"
 else
   echo "OrcaSlicer binary not found at $ORCA; using synthetic G-code"
   "$HERE/moonsim/.venv/bin/python" - "$GCODE" <<'EOF'
