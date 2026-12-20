@@ -726,6 +726,10 @@ if (UNIX AND NOT APPLE)
     )
 endif ()
 
+# ORCA2: optional Library/Journal/Inventory tabs, sources listed in GUI/Orca2/Orca2.cmake
+include(${CMAKE_CURRENT_SOURCE_DIR}/GUI/Orca2/Orca2.cmake)
+# /ORCA2
+
 set(ORCA_UPDATER_SIG_KEY_B64 "${ORCA_UPDATER_SIG_KEY}")
 string(STRIP "${ORCA_UPDATER_SIG_KEY_B64}" ORCA_UPDATER_SIG_KEY_B64)
 string(REPLACE "\n" "" ORCA_UPDATER_SIG_KEY_B64 "${ORCA_UPDATER_SIG_KEY_B64}")

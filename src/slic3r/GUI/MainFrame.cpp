@@ -72,6 +72,9 @@
 #include "ConfigWizard.hpp"
 #include "Widgets/WebView.hpp"
 #include "DailyTips.hpp"
+// ORCA2: optional Library/Journal/Inventory tabs, inert unless enable_orca2 is set
+#include "Orca2/Orca2Page.hpp"
+// /ORCA2
 
 #ifdef _WIN32
 #include <dbt.h>
@@ -422,6 +425,14 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
     //BBS
     Bind(EVT_SELECT_TAB, [this](wxCommandEvent&evt) {
         TabPosition pos = (TabPosition)evt.GetInt();
+        // ORCA2: a fixed position from tpProject up can be an appended Library/Journal/Inventory tab; select the panel it stands for
+        if (Orca2::enabled()) {
+            const int idx = Orca2::resolve_tab_position(m_tabpanel, pos, m_project, m_calibration);
+            if (idx != wxNOT_FOUND)
+                m_tabpanel->SetSelection(idx);
+            return;
+        }
+        // /ORCA2
         m_tabpanel->SetSelection(pos);
     });
 
@@ -1315,6 +1326,10 @@ void MainFrame::init_tabpanel() {
     m_calibration = new CalibrationPanel(m_tabpanel, wxID_ANY, wxDefaultPosition, wxDefaultSize);
     m_calibration->SetBackgroundColour(*wxWHITE);
     m_tabpanel->AddPage(m_calibration, _L("Calibration"), std::string("tab_calibration_active"), std::string("tab_calibration_active"), false);
+
+    // ORCA2: append the optional Library, Journal and Inventory tabs (adds nothing unless enable_orca2 is set)
+    Orca2::add_pages(m_tabpanel);
+    // /ORCA2
 
     if (m_plater) {
         // load initial config

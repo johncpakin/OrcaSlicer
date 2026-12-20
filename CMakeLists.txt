@@ -1024,6 +1024,20 @@ else ()
     install(DIRECTORY "${SLIC3R_RESOURCES_DIR}/" DESTINATION "${CMAKE_INSTALL_PREFIX}/resources")
 endif ()
 
+# ORCA2: install the optional orca2d helper and its web UI next to the resources when they have been packaged
+# (macOS bundles get it from build_release_macos.sh, which assembles Contents/Resources itself)
+if (EXISTS "${CMAKE_SOURCE_DIR}/orca2/dist/orca2" AND NOT CMAKE_MACOSX_BUNDLE)
+    if (WIN32)
+        set(ORCA2_INSTALL_DIR "./resources/orca2")
+    elseif (SLIC3R_FHS)
+        set(ORCA2_INSTALL_DIR "${SLIC3R_FHS_RESOURCES}/orca2")
+    else ()
+        set(ORCA2_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/resources/orca2")
+    endif ()
+    install(DIRECTORY "${CMAKE_SOURCE_DIR}/orca2/dist/orca2/" DESTINATION "${ORCA2_INSTALL_DIR}" USE_SOURCE_PERMISSIONS)
+endif ()
+# /ORCA2
+
 install(FILES ${CMAKE_SOURCE_DIR}/LICENSE.txt DESTINATION ".")
 configure_file(${LIBDIR}/dev-utils/platform/unix/fhs.hpp.in ${LIBDIR_BIN}/dev-utils/platform/unix/fhs.hpp)
 

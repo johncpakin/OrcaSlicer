@@ -150,6 +150,13 @@
 #include "../Utils/FixModelByWin10.hpp"
 #include "../Utils/UndoRedo.hpp"
 #include "../Utils/PresetUpdater.hpp"
+// ORCA2: slice, export, project-save and upload events for the optional Journal
+#include "Orca2/Orca2Events.hpp"
+// /ORCA2
+// ORCA2: the optional Device tab, and filament sync from its printers when Snapmaker's connection has none
+#include "Orca2/Orca2DeviceSync.hpp"
+#include "Orca2/Orca2Page.hpp"
+// /ORCA2
 #include "../Utils/Process.hpp"
 #include "../Utils/GatewayProtocol.hpp"
 #include "../Utils/GatewayDevice.hpp"
@@ -9301,19 +9308,39 @@ void Sidebar::show_sync_filament_dialog()
     const auto      gateway    = wxGetApp().gateway_service();
     const auto      sync_state = p->nozzle_sync_state;
     ScalableButton* button      = p->m_bpButton_sync_filament;
-    std::thread([gateway, sync_state, button]() {
+    // ORCA2: whether a sync without a printer from Snapmaker's connection may use the optional Device tab's printers
+    const bool orca2_fallback = Orca2::can_sync_from_device_page();
+    // /ORCA2
+    std::thread([gateway, sync_state, button, orca2_fallback]() {
         std::string              machine_type;
         std::string              device_name;
         std::vector<std::string> nozzle_diameters;
         std::vector<std::string> nozzle_volume_types;
         const bool got_machine_info = Gateway::GatewayDevice::query_machine_info(gateway, machine_type, nozzle_diameters, nozzle_volume_types, device_name);
+        // ORCA2: no printer from Snapmaker's connection: take the first online U1 the optional helper service knows
+        std::shared_ptr<Orca2::SyncMachineInfo> orca2_info;
+        if (!got_machine_info && orca2_fallback) {
+            orca2_info = std::make_shared<Orca2::SyncMachineInfo>();
+            if (Orca2::fetch_sync_machine_info(*orca2_info))
+                machine_type = orca2_info->model;
+            else
+                orca2_info.reset();
+        }
+        // /ORCA2
 
-        wxTheApp->CallAfter([sync_state, button, got_machine_info, machine_type = std::move(machine_type)]() {
+        wxTheApp->CallAfter([sync_state, button, got_machine_info, machine_type = std::move(machine_type), orca2_fallback, orca2_info]() {
             if (!sync_state->alive.load(std::memory_order_acquire))
                 return;
             if (button != nullptr)
                 button->Enable();
-            sync_state->sidebar->continue_sync_filament_dialog(got_machine_info, machine_type);
+            // ORCA2: use the helper's printer as if connected (its slots go where the connection's would), or drop
+            // slots an earlier such sync left when neither source has a printer now
+            if (orca2_info)
+                Orca2::apply_sync_slots(std::move(orca2_info->slots));
+            else if (orca2_fallback && !got_machine_info)
+                Orca2::clear_sync_slots();
+            sync_state->sidebar->continue_sync_filament_dialog(got_machine_info || orca2_info != nullptr, machine_type);
+            // /ORCA2
         });
     }).detach();
 }
@@ -9327,6 +9354,10 @@ void Sidebar::continue_sync_filament_dialog(bool got_machine_info, const std::st
         dlg.SetYesNoLabels(_L("Connect Now"), _L("Later"));
         dlg.CentreOnScreen();
         if (dlg.ShowModal() == wxID_YES) {
+            // ORCA2: with the optional tabs on, connect from their Device tab (the built-in device page has no tab button)
+            if (Orca2::select_device_page(wxGetApp().mainframe))
+                return;
+            // /ORCA2
             dlg.navigateToTab(MainFrame::tpMonitor);
         }
         return;
@@ -9348,6 +9379,10 @@ void Sidebar::continue_sync_filament_dialog(bool got_machine_info, const std::st
             dlg.SetYesNoLabels(_L("Connect Now"), _L("Later"));
             dlg.CentreOnScreen();
             if (dlg.ShowModal() == wxID_YES) {
+                // ORCA2: with the optional tabs on, go to their Device tab (the built-in device page has no tab button)
+                if (Orca2::select_device_page(wxGetApp().mainframe))
+                    return;
+                // /ORCA2
                 dlg.navigateToTab(MainFrame::tpMonitor);
             }
             return;
@@ -15536,6 +15571,11 @@ void Plater::priv::on_process_completed(SlicingProcessCompletedEvent &evt)
     //BBS: set the current plater's slice result to valid
     if (!this->background_process.empty())
         this->background_process.get_current_plate()->update_slice_result_valid_state(evt.success());
+    // ORCA2: report the finished slice (or G-code export) to the optional Journal; no-op unless enabled
+    if (evt.success() && !this->background_process.empty())
+        Orca2::Events::slice_finished(*q, *this->background_process.get_current_plate(),
+                                      exporting_status != ExportingStatus::NOT_EXPORTING, last_output_path);
+    // /ORCA2
 
     //BBS: update the action button according to the current plate's status
     bool ready_to_slice = !this->partplate_list.get_curr_plate()->is_slice_result_valid();
@@ -21363,6 +21403,9 @@ int Plater::export_3mf(const boost::filesystem::path& output_path, SaveStrategy 
             // Success
             p->set_project_filename(path);
             BOOST_LOG_TRIVIAL(trace) << __FUNCTION__ << __LINE__ << " call set_project_filename: " << path;
+            // ORCA2: report the saved project to the optional Journal; no-op unless enabled
+            Orca2::Events::project_saved(path_u8);
+            // /ORCA2
         }
     }
     else {
@@ -21969,10 +22012,19 @@ void Plater::send_gcode_legacy(int plate_idx, Export3mfProgressFn proFn, bool us
         }
 
         dialog->set_store_id(store_id);
+        // ORCA2: report the send to the optional Journal; no-op unless enabled
+        Orca2::Events::upload_started(source_path, display_name);
+        // /ORCA2
         bool res = dialog->run();
 
         if (dialog->is_finish()) {
-            wxGetApp().mainframe->select_tab(MainFrame::TabPosition::tpMonitor);
+            // ORCA2: the send dialog reported success
+            Orca2::Events::upload_finished(source_path, display_name);
+            // /ORCA2
+            // ORCA2: with the optional tabs on, show the printer on their Device tab (the built-in device page has no tab button)
+            if (!Orca2::select_device_page(wxGetApp().mainframe))
+                wxGetApp().mainframe->select_tab(MainFrame::TabPosition::tpMonitor);
+            // /ORCA2
         }
 
         // Use wx deferred destruction instead of a direct delete: the dialog was
@@ -22157,7 +22209,10 @@ void Plater::print_job_finished(wxCommandEvent &evt)
     if (!dev) return;
 
     dev->set_selected_machine(evt.GetString().ToStdString());
-    p->main_frame->request_select_tab(MainFrame::TabPosition::tpMonitor);
+    // ORCA2: with the optional tabs on, show the printer on their Device tab (the built-in device page has no tab button)
+    if (!Orca2::request_device_page(p->main_frame))
+        p->main_frame->request_select_tab(MainFrame::TabPosition::tpMonitor);
+    // /ORCA2
     //jump to monitor and select device status panel
     MonitorPanel* curr_monitor = p->main_frame->m_monitor;
     if(curr_monitor)

@@ -5,6 +5,10 @@
 
 #include <wx/bookctrl.h>
 #include <wx/sizer.h>
+// ORCA2: for the optional tab display order below
+#include <functional>
+#include <vector>
+// /ORCA2
 
 class ModeSizer;
 class ScalableButton;
@@ -29,6 +33,9 @@ public:
     bool SetPageImage(size_t n, const std::string& bmp_name) const;
     void SetPageText(size_t n, const wxString& strText);
     wxString GetPageText(size_t n) const;
+    // ORCA2: lay the buttons out in this order (order[i] = page index of the i-th button); see Notebook::SetTabOrder
+    void SetDisplayOrder(const std::vector<size_t>& order, const std::vector<bool>& hidden = {});
+    // /ORCA2
 
 private:
     wxFlexGridSizer*                m_buttons_sizer;
@@ -39,6 +46,9 @@ private:
     int                             m_btn_margin;
     int                             m_line_margin;
     //ModeSizer*                      m_mode_sizer {nullptr};
+    // ORCA2: set by SetDisplayOrder; the sizer order then differs from m_pageButtons, which stays in page order
+    bool                            m_custom_order {false};
+    // /ORCA2
 };
 
 class Notebook: public wxBookCtrlBase
@@ -156,6 +166,10 @@ public:
             return false;
 
         GetBtnsListCtrl()->InsertPage(n, text, bSelect);
+        // ORCA2: keep the optional display order
+        if (m_tab_rank)
+            UpdateTabOrder();
+        // /ORCA2
 
         if (!DoSetSelectionAfterInsertion(n, bSelect))
             page->Hide();
@@ -174,6 +188,10 @@ public:
             return false;
 
         GetBtnsListCtrl()->InsertPage(n, text, bSelect, bmp_name, inactive_bmp_name);
+        // ORCA2: keep the optional display order
+        if (m_tab_rank)
+            UpdateTabOrder();
+        // /ORCA2
 
         if (bSelect)
             SetSelection(n);
@@ -261,6 +279,13 @@ public:
     {
         GetBtnsListCtrl()->Rescale();
     }
+
+    // ORCA2: optional display order for the tab buttons. rank(index, page): lower is further left, ties keep page;
+    // a negative rank hides that page's button.
+    // order. Only the buttons move: page indices, and all code that addresses pages by index, are unaffected.
+    // Never called = the buttons stay in page order, as before.
+    void SetTabOrder(std::function<int(size_t, wxWindow*)> rank);
+    // /ORCA2
 
     void OnNavigationKey(wxNavigationKeyEvent& event)
     {
@@ -369,6 +394,10 @@ protected:
         if (win)
         {
             GetBtnsListCtrl()->RemovePage(page);
+            // ORCA2: keep the optional display order
+            if (m_tab_rank)
+                UpdateTabOrder();
+            // /ORCA2
             DoSetSelectionAfterRemoval(page);
         }
 
@@ -398,6 +427,11 @@ private:
 
     unsigned m_showTimeout,
              m_hideTimeout;
+
+    // ORCA2: see SetTabOrder
+    void UpdateTabOrder();
+    std::function<int(size_t, wxWindow*)> m_tab_rank;
+    // /ORCA2
 };
 //#endif // _WIN32
 #endif // slic3r_Notebook_hpp_

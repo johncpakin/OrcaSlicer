@@ -138,6 +138,10 @@
 #include "ModelMall.hpp"
 #include "HintNotification.hpp"
 #include "app_common/bury_point.hpp"
+// ORCA2: optional Library/Journal/Inventory helper service, inert unless enable_orca2 is set
+#include "Orca2/Orca2Service.hpp"
+#include "Orca2/Orca2Page.hpp"
+// /ORCA2
 //#ifdef WIN32
 //#include "BaseException.h"
 //#endif
@@ -1120,6 +1124,9 @@ void GUI_App::post_init()
                     mainframe->select_tab(size_t(0));
                 else if (app_config->get("default_page") == "1")
                     mainframe->select_tab(size_t(1));
+                // ORCA2: with the optional tabs on, open on Library where the app has just landed on Home
+                Orca2::select_landing_page(mainframe);
+                // /ORCA2
                 mainframe->Thaw();
             });
             plater_->trigger_restore_project(1);
@@ -1313,6 +1320,10 @@ void GUI_App::shutdown(bool isRecreate)
     if (!m_is_recreating_gui)
         m_is_closing = true;
     stop_gateway_service();
+    // ORCA2: stop the helper service on real shutdown; it keeps running across a GUI rebuild (language change)
+    if (!m_is_recreating_gui)
+        Orca2::Service::instance().stop();
+    // /ORCA2
 
 	if (m_removable_drive_manager) {
 		removable_drive_manager()->shutdown();
@@ -2417,6 +2428,9 @@ int GUI_App::OnExit()
     ::Slic3r::SnapLog::v1::SnapLogClient::instance().shutdown();
 
     stop_gateway_service();
+    // ORCA2: stop the helper service (no-op if it was never started or is already stopped)
+    Orca2::Service::instance().stop();
+    // /ORCA2
     stop_sync_user_preset();
 
     if (m_device_manager) {
@@ -2626,6 +2640,9 @@ bool GUI_App::on_init_inner()
     if (!start_gateway_service())
         BOOST_LOG_TRIVIAL(warning) << "failed to start connection gateway during application startup";
     profiler.mark("gateway_service.start");
+    // ORCA2: start the helper service in the background (no-op unless enable_orca2 is set)
+    Orca2::Service::instance().start();
+    // /ORCA2
 #ifdef _MSW_DARK_MODE
 
 #ifndef __WINDOWS__

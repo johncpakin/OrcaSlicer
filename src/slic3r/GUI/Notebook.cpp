@@ -11,6 +11,10 @@
 
 #include <wx/button.h>
 #include <wx/sizer.h>
+// ORCA2: for the optional tab display order
+#include <algorithm>
+#include <utility>
+// /ORCA2
 
 wxDEFINE_EVENT(wxCUSTOMEVT_NOTEBOOK_SEL_CHANGED, wxCommandEvent);
 
@@ -212,6 +216,11 @@ void ButtonsListCtrl::RemovePage(size_t n)
 {
     Button* btn = m_pageButtons[n];
     m_pageButtons.erase(m_pageButtons.begin() + n);
+    // ORCA2: with a display order the n-th sizer item is not this page's button
+    if (m_custom_order)
+        m_buttons_sizer->Detach(btn);
+    else
+    // /ORCA2
     m_buttons_sizer->Remove(n);
 #if __WXOSX__
     RemoveChild(btn);
@@ -245,6 +254,47 @@ wxString ButtonsListCtrl::GetPageText(size_t n) const
     Button* btn = m_pageButtons[n];
     return btn->GetLabel();
 }
+
+// ORCA2: optional tab display order. m_pageButtons stays in page order, so selection, clicks and labels keep working
+// by page index; only the position of each button in the strip changes.
+void ButtonsListCtrl::SetDisplayOrder(const std::vector<size_t>& order, const std::vector<bool>& hidden)
+{
+    if (order.size() != m_pageButtons.size())
+        return;
+    m_custom_order = true;
+    for (Button* btn : m_pageButtons)
+        m_buttons_sizer->Detach(btn);
+    for (size_t page : order)
+        if (page < m_pageButtons.size()) {
+            m_buttons_sizer->Add(new wxSizerItem(m_pageButtons[page]));
+            m_pageButtons[page]->Show(!(page < hidden.size() && hidden[page]));
+        }
+    m_sizer->Layout();
+}
+
+void Notebook::SetTabOrder(std::function<int(size_t, wxWindow*)> rank)
+{
+    m_tab_rank = std::move(rank);
+    UpdateTabOrder();
+}
+
+void Notebook::UpdateTabOrder()
+{
+    const size_t        count = GetPageCount();
+    std::vector<int>    ranks(count, 0);
+    std::vector<size_t> order(count);
+    for (size_t page = 0; page < count; ++page) {
+        order[page] = page;
+        if (m_tab_rank)
+            ranks[page] = m_tab_rank(page, GetPage(page));
+    }
+    std::stable_sort(order.begin(), order.end(), [&ranks](size_t a, size_t b) { return ranks[a] < ranks[b]; });
+    std::vector<bool> hidden(count, false);
+    for (size_t page = 0; page < count; ++page)
+        hidden[page] = ranks[page] < 0; // a negative rank hides the button; the page itself stays
+    GetBtnsListCtrl()->SetDisplayOrder(order, hidden);
+}
+// /ORCA2
 
 //#endif // _WIN32
 

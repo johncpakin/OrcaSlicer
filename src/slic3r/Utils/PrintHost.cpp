@@ -28,6 +28,9 @@
 #include "Flashforge.hpp"
 #include "SimplyPrint.hpp"
 #include "ElegooLink.hpp"
+// ORCA2: the optional Device tab
+#include "../GUI/Orca2/Orca2Page.hpp"
+// /ORCA2
 
 namespace fs = boost::filesystem;
 using boost::optional;
@@ -333,7 +336,10 @@ void PrintHostJobQueue::priv::perform_job(PrintHostJob the_job)
         emit_progress(100);
         if (the_job.switch_to_device_tab) {
             const auto mainframe = GUI::wxGetApp().mainframe;
-            mainframe->request_select_tab(MainFrame::TabPosition::tpMonitor);
+            // ORCA2: with the optional tabs on, show the printer on their Device tab (the built-in device page has no tab button)
+            if (!GUI::Orca2::request_device_page(mainframe))
+                mainframe->request_select_tab(MainFrame::TabPosition::tpMonitor);
+            // /ORCA2
         }
     }
 }

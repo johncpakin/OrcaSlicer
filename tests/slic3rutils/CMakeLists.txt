@@ -50,6 +50,12 @@ add_executable(gateway_tests
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/slic3r/Utils/GatewayAccount.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/slic3r/Utils/Http.cpp
     )
+# ORCA2: filament sync from the optional Device tab's printers; the mapping is checked against GatewayDevice
+target_sources(gateway_tests PRIVATE
+    Orca2MachineInfo_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../src/slic3r/GUI/Orca2/Orca2MachineInfo.cpp
+    )
+# /ORCA2
 target_link_libraries(gateway_tests test_common libslic3r boost_libs libcurl OpenSSL::SSL OpenSSL::Crypto app_common)
 if (MSVC)
     target_compile_definitions(gateway_tests PRIVATE _WIN32_WINNT=0x0601 NOMINMAX)

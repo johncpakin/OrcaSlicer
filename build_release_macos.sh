@@ -155,11 +155,15 @@ function pack_deps() {
 }
 
 function build_slicer() {
-    echo "Staging snapmaker_connect..."
-    python3 "${PROJECT_DIR}/scripts/packaging/stage_connect_bundle.py" \
-        --lock "${PROJECT_DIR}/.github/connect-bundle.lock.json" \
-        --platform macos-universal \
-        --resources-dir "${PROJECT_DIR}/resources"
+    # ORCA2: SKIP_CONNECT_BUNDLE=1 skips staging (default unchanged: stage it)
+    if [ "1" != "${SKIP_CONNECT_BUNDLE}" ]; then
+        echo "Staging snapmaker_connect..."
+        python3 "${PROJECT_DIR}/scripts/packaging/stage_connect_bundle.py" \
+            --lock "${PROJECT_DIR}/.github/connect-bundle.lock.json" \
+            --platform macos-universal \
+            --resources-dir "${PROJECT_DIR}/resources"
+    fi
+    # /ORCA2
 
     # iterate over two architectures: x86_64 and arm64
     for _ARCH in x86_64 arm64; do
@@ -225,6 +229,17 @@ function build_slicer() {
         resources_path=$(readlink "./Snapmaker Orca.app/Contents/Resources")
         rm "./Snapmaker Orca.app/Contents/Resources"
         cp -R "$resources_path" "./Snapmaker Orca.app/Contents/Resources"
+        # ORCA2: bundle the optional orca2d helper and its web UI when they have been packaged for this architecture
+        ORCA2_HELPER="${PROJECT_DIR}/orca2/dist/orca2/orca2d/orca2d"
+        if [ -f "${ORCA2_HELPER}" ]; then
+            ORCA2_HELPER_ARCHS="$(lipo -archs "${ORCA2_HELPER}" 2>/dev/null || true)"
+            if printf '%s\n' ${ORCA2_HELPER_ARCHS} | grep -qx "${_ARCH}"; then
+                cp -R "${PROJECT_DIR}/orca2/dist/orca2" "./Snapmaker Orca.app/Contents/Resources/orca2"
+            else
+                echo "Skipping orca2: the helper is built for '${ORCA2_HELPER_ARCHS:-unknown}', this bundle is ${_ARCH}"
+            fi
+        fi
+        # /ORCA2
         # delete .DS_Store file
         find "./Snapmaker Orca.app/" -name '.DS_Store' -delete
 
