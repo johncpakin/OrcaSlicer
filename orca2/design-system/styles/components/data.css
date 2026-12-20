@@ -1,0 +1,68 @@
+/* Orca v2 design system — data.css
+   Tables, list rows, key/value lists, settings diff, setting rows, disclosures, hover-revealed row actions.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* lists & tables */
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-2); }
+  .table th {
+    text-align: left; font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-tight); text-transform: uppercase; color: var(--fg-2);
+    padding: 8px 12px; background: var(--panel-2); border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0;
+  }
+  .table td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .table tr:last-child td { border-bottom: 0; }
+  .table tbody tr:hover td { background: var(--panel-2); }
+  .table tbody tr.clickable { cursor: pointer; }
+  .table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: var(--fs-1); }
+  .table .thumb { width: 44px; aspect-ratio: 1; border-radius: var(--r-1); }
+  .list { display: flex; flex-direction: column; }
+  .list-item { display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-4); border-bottom: 1px solid var(--line); min-width: 0; }
+  .list-item:last-child { border-bottom: 0; }
+  .list-item:hover { background: var(--panel-2); }
+  .list-item .thumb { width: 56px; flex: none; border-radius: var(--r-2); }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: var(--fs-2); }
+  .kv dt { color: var(--fg-3); }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+  /* diff rows (settings compare) */
+  .diff { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-3); overflow: hidden; background: var(--panel); }
+  .diff-group { padding: 8px 14px; background: var(--panel-2); font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--fg-2); border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+  .diff-row { display: grid; grid-template-columns: minmax(180px, 1.2fr) 100px 24px 100px 1.6fr auto; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: var(--fs-2); }
+  .diff-row:last-child { border-bottom: 0; }
+  .diff-row .key { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); display: block; }
+  .diff-row .label { font-weight: var(--fw-medium); }
+  .diff-row .val { font-family: var(--font-mono); font-size: var(--fs-1); padding: 3px 8px; border-radius: var(--r-1); background: var(--panel-2); text-align: right; font-variant-numeric: tabular-nums; }
+  .diff-row .val.from { color: var(--fg-2); }
+  .diff-row .val.to { background: var(--warn-soft); color: var(--warn-fg); }
+  .diff-row .val.good { background: var(--ok-soft); color: var(--ok-fg); }
+  .diff-row .arrow { color: var(--fg-3); text-align: center; }
+  .diff-row .why { color: var(--fg-2); font-size: var(--fs-1); min-width: 0; }
+
+  /* settings rows (dock pane) */
+  .setting { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); align-items: center; }
+  .setting .label { font-weight: var(--fw-medium); font-size: var(--fs-2); display: flex; gap: 6px; align-items: center; }
+  .setting .key { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); grid-column: 1; }
+  .setting .explain { grid-column: 1 / -1; color: var(--fg-2); font-size: var(--fs-1); }
+  .setting .control { grid-row: 1 / span 2; grid-column: 2; }
+  .setting.dirty { box-shadow: inset 3px 0 0 var(--warn); }
+  .setting.dirty .label::after { content: "modified"; font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-tight); text-transform: uppercase; color: var(--warn); margin-left: 4px; }
+
+  /* disclosure (collapsible panel, state remembered)
+     <details class="disclosure" data-remember="device.controls"><summary>Controls <span class="hint">…</span></summary><div class="disclosure-body">…</div></details>
+     The shell restores and stores open/closed per data-remember key (localStorage). */
+  details.disclosure { border-bottom: 1px solid var(--line); }
+  details.disclosure > summary { list-style: none; display: flex; align-items: center; gap: var(--sp-2); min-height: 36px; padding: 0 var(--sp-4); cursor: pointer; font-weight: var(--fw-semibold); font-size: var(--fs-2); user-select: none; }
+  details.disclosure > summary::-webkit-details-marker { display: none; }
+  details.disclosure > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.6px solid var(--fg-3); border-bottom: 1.6px solid var(--fg-3); transform: rotate(-45deg); transition: transform var(--dur-fast); margin-right: 2px; flex: none; }
+  details.disclosure[open] > summary::before { transform: rotate(45deg); }
+  details.disclosure > summary:hover { background: var(--panel-2); }
+  details.disclosure > summary .hint { font-weight: var(--fw-regular); color: var(--fg-3); font-size: var(--fs-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  details.disclosure > summary .actions { margin-left: auto; display: flex; gap: var(--sp-1); }
+  .disclosure-body { padding: var(--sp-2) var(--sp-4) var(--sp-4); }
+
+  /* list rows: one action at rest, more on hover */
+  .on-hover { visibility: hidden; }
+  .list-item:hover .on-hover, .list-item:focus-within .on-hover, tr:hover .on-hover, tr:focus-within .on-hover,
+  .card:hover .on-hover, .card:focus-within .on-hover, .hover-host:hover .on-hover, .hover-host:focus-within .on-hover { visibility: visible; }
+  .fact-cached { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-1); color: var(--ok-fg); }
+  .fact-cached.no { color: var(--fg-3); }
+}

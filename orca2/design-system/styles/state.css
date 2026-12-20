@@ -1,0 +1,17 @@
+/* Orca v2 design system — state.css
+   State rules that must beat every component: [hidden] and AI gating. The state layer is last, so these win without !important.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer state {
+  [hidden] { display: none; }
+
+  /* AI gating
+     html[data-ai] is present when AI is on (Orca2.ai). With AI off, AI entry points are HIDDEN, not disabled.
+     Gate an element with .ai-only or data-ai-only; .btn.ai is always an entry point and is gated too.
+     .no-ai-only shows only when AI is off (e.g. "Design tab is manual CAD"). Provenance (.src.ai, .pill.ai,
+     .kind.ai_generated) is a data fact and stays visible either way. */
+  html:not([data-ai]) .btn.ai,
+  html:not([data-ai]) .ai-only,
+  html:not([data-ai]) [data-ai-only],
+  html:not([data-ai]) .o2-tab[data-tab="studio"] { display: none; }
+  html[data-ai] .no-ai-only { display: none; }
+}

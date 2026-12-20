@@ -1,0 +1,55 @@
+/* Orca v2 design system — inventory.css
+   Inventory screen: toolhead strip (what the printer has loaded), totals, spool cards, spool dialog.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  .o2-inventory { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .o2-inventory .pane-body { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-5); overflow: auto; }
+  .inv-section { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .inv-section > h2 { font-size: var(--fs-1); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--fg-2); display: flex; align-items: center; gap: var(--sp-2); }
+  .inv-section > h2 .sub { text-transform: none; letter-spacing: 0; font-weight: var(--fw-medium); color: var(--fg-3); }
+  .inv-section > h2 .btn { margin-left: auto; }
+
+  /* filament colour dot: --swatch is data (the spool's colour) */
+  .inv-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch, var(--panel-2)); border: 1px solid var(--line-strong); flex: none; }
+  .inv-dot.lg { width: 40px; height: 40px; }
+
+  .inv-heads { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--sp-3); }
+  .inv-head { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3); min-width: 0; }
+  .inv-head .top { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-1); color: var(--fg-2); }
+  .inv-head .top b { font-family: var(--font-mono); color: var(--fg); }
+  .inv-head .top .state { margin-left: auto; }
+  .inv-head .what { display: flex; align-items: center; gap: var(--sp-2); font-weight: var(--fw-medium); min-width: 0; }
+  .inv-head .what span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inv-head .left { font-size: var(--fs-1); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .inv-head .pick { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+  .inv-head.ambiguous, .inv-head.unknown { border-color: var(--warn); }
+
+  .inv-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-3); }
+
+  .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--sp-3); }
+  .inv-spool { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3); text-align: left; color: var(--fg); min-width: 0; }
+  .inv-spool:hover { border-color: var(--line-strong); background: var(--panel-2); }
+  .inv-spool .head { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+  .inv-spool .head .t { display: flex; flex-direction: column; min-width: 0; }
+  .inv-spool .head .t b, .inv-spool .head .t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inv-spool .head .t span { font-size: var(--fs-1); color: var(--fg-2); }
+  .inv-spool .head .chip { margin-left: auto; flex: none; }
+  .inv-spool .nums { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-1); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .inv-spool .nums b { color: var(--fg); font-size: var(--fs-3); }
+  /* remaining filament: --pct is data */
+  .inv-bar { height: 6px; border-radius: var(--r-pill); background: var(--panel-2); overflow: hidden; }
+  .inv-bar > i { display: block; height: 100%; width: var(--pct, 0%); background: var(--accent); border-radius: var(--r-pill); }
+  .inv-bar.low > i { background: var(--warn); }
+
+  .inv-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3) var(--sp-4); }
+  .inv-form .wide { grid-column: 1 / -1; }
+  .inv-form input[type="color"] { width: 100%; height: 32px; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--panel); }
+  /* what is left: grams, or a quick Full / ¾ / ½ / ¼ */
+  .inv-left { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+  .inv-left .input { flex: 1 1 120px; min-width: 0; }
+  .inv-usage { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-1); color: var(--fg-2); max-height: 160px; overflow: auto; font-variant-numeric: tabular-nums; }
+  .inv-usage div { display: flex; gap: var(--sp-3); }
+  .inv-usage div b { color: var(--fg); min-width: 64px; }
+  .inv-connect { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+  .inv-connect .input { width: 260px; }
+}

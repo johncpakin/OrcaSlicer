@@ -1,0 +1,187 @@
+/* Orca v2 design system — device.css
+   Devices screen (mockups/device-claude/index.html): fleet panes and grid, the device view (camera, current job,
+   temperature chart, colour-column toolhead cards, heated bed card, recent prints, move and speed/cooling rail),
+   the calibration dialog (bed level map) and the printer settings sheet.
+   Data travels as custom properties set from React with cssVars(): --swatch/--on (filament colour and its text colour),
+   --n/--m2/--m4 (toolhead counts), --cols/--rows (recent prints fit), --mesh-n/--c/--p (bed mesh), --x (chart readout).
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  .o2-device { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+
+  /* ------------------------------------------------------------------ shared pieces */
+  .dv-num { font-family: var(--font-display); font-weight: var(--fw-semibold); line-height: var(--lh-none); font-variant-numeric: tabular-nums; }
+  .dv-num.xl { font-size: var(--fs-7); }
+  .dv-num.lg { font-size: var(--fs-6); }
+  .dv-num.md { font-size: var(--fs-5); }
+  .dv-kvf { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .dv-kvf.end { align-items: flex-end; }
+  .dv-ficon { width: 32px; height: 32px; border-radius: var(--r-2); background: var(--panel-2); display: grid; place-items: center; color: var(--fg-2); flex: none; }
+  .dv-temp-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-2); }
+  .dv-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
+  .dv-field-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .seg.dv-block { display: flex; }
+  .seg.dv-block > button { flex: 1; justify-content: center; }
+  .dv-sect { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+  .dv-sect.fill { flex: 1 1 120px; border-bottom: 0; }
+
+  /* camera: always 16:9; a pill row floats over its top edge */
+  .dv-cam { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9; background: var(--viewport-bg); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .dv-cam img, .dv-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dv-cam-over { position: absolute; top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); display: flex; align-items: center; gap: var(--sp-2); }
+  .dv-cam-over button.pill { border: 0; cursor: pointer; }
+
+  /* temperature chart (SVG drawn at the box's pixel size) + legend keys */
+  .dv-chart { flex: 1 1 auto; min-height: 0; position: relative; margin: var(--sp-2) var(--sp-4) var(--sp-3); }
+  .dv-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+  .dv-chart text { font-family: var(--font-mono); font-size: var(--fs-0); fill: var(--fg-2); }
+  .dv-chart text.end { fill: var(--fg); font-weight: var(--fw-semibold); }
+  .dv-chart .grid { stroke: var(--line); stroke-width: 1; }
+  .dv-chart .s { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .dv-chart .s.parked { stroke-width: 1.5; }
+  .dv-chart .target { stroke-width: 1; stroke-dasharray: 3 5; opacity: .6; }
+  .dv-chart .hot { stroke: var(--hot); }
+  .dv-chart .info { stroke: var(--info); }
+  .dv-chart .parked { stroke: var(--fg-3); }
+  .dv-chart circle { stroke: var(--surface); stroke-width: 2; }
+  .dv-chart circle.hot { fill: var(--hot); }
+  .dv-chart circle.info { fill: var(--info); }
+  .dv-chart circle.parked { fill: var(--fg-3); }
+  .dv-chart .cross { stroke: var(--fg-3); stroke-width: 1; }
+  .dv-chart .tip { position: absolute; top: 0; left: var(--x, 0); pointer-events: none; display: inline-flex; }
+  .dv-key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-1); color: var(--fg-2); }
+  .dv-key i { width: 10px; height: 10px; border-radius: 50%; background: var(--fg-3); }
+  .dv-key.hot i { background: var(--hot); }
+  .dv-key.info i { background: var(--info); }
+
+  /* toolhead card, "colour column": the filament colour runs full height down the left and carries the label */
+  .dv-th { display: flex; }
+  .dv-th-side { width: 44px; flex: none; background: var(--swatch); color: var(--on); display: flex; justify-content: center; padding-top: var(--sp-3); font-family: var(--font-mono); font-weight: var(--fw-bold); }
+  .dv-th-body { padding: var(--sp-3) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; }
+  .dv-th-acts { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: auto; }
+  .dv-th .dv-th-acts { margin-top: 0; }
+  .dv-th-pills { margin-top: auto; }
+  .dv-th-body b.truncate { display: block; }
+  /* tracked spool: a label, one line of text and one control line, the same height in every state */
+  .dv-spool { display: grid; grid-template-rows: auto 20px 26px; gap: var(--sp-1); min-width: 0; }
+  .dv-spool > .truncate { align-self: center; }
+  .dv-spool-row { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+  .dv-spool-row .inv-bar, .dv-spool-row .input { flex: 1 1 0; min-width: 0; }
+  .dv-spool-row .input { height: 26px; }
+  /* the level bar is the filament's own colour; the hairline keeps a black or white filament visible on the track,
+     and a nearly empty spool is flagged on the number instead of by the bar colour */
+  .dv-spool .inv-bar > i, .dv-spool .inv-bar.low > i { background: var(--swatch); box-shadow: inset 0 0 0 1px var(--line-strong); min-width: 6px; }
+  .dv-spool .low-amount { color: var(--warn); }
+  /* the maker of an untagged spool is edited in its row, at the row's own height */
+  .dv-th-body .kv dd { min-width: 0; }
+  .dv-th-body .kv dd > .row { height: 1lh; }
+  .dv-th-body .kv .input.dv-inline { height: 1lh; padding: 0 var(--sp-1); font-size: inherit; width: 100%; min-width: 0; }
+  .dv-inline-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; flex: none; }
+  .dv-inline-btn:hover { text-decoration: underline; }
+  .dv-th .dv-temp-row, .dv-bed .dv-temp-row { flex-wrap: wrap; row-gap: var(--sp-2); }
+  .dv-bed { display: flex; flex-direction: column; }
+  .dv-bed-hd { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); }
+  /* mini toolhead (fleet panes) */
+  .dv-th.mini { max-width: 300px; }
+  .dv-th.mini .dv-th-side { width: 32px; padding-top: var(--sp-2); font-size: var(--fs-1); }
+  .dv-th.mini .dv-th-body { padding: var(--sp-2) var(--sp-3) var(--sp-3); gap: 2px; min-width: 0; }
+  /* temperature and target stay whole: on a narrow card the target drops under the temperature instead of being cut */
+  .dv-trow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); white-space: nowrap; }
+
+  /* ------------------------------------------------------------------ device view */
+  .dv-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(400px, 34%) minmax(0, 1fr); }
+  .dv-left { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+  .dv-right { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) 380px; }
+  .dv-stack { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .dv-rail { border-left: 1px solid var(--line); overflow: auto; }
+  .dv-rail > .dv-sect { flex: none; }
+  .dv-offline { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; }
+  /* printer name in the device view header: opens the printer menu (switch, add, remove); keeps the heading's type */
+  .dv-namebtn { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r-1); }
+  .dv-namebtn .ic { color: var(--fg-2); }
+  .dv-namebtn:hover .ic, .dv-namebtn[aria-expanded="true"] .ic { color: var(--fg); }
+
+  .dv-job { padding: var(--sp-3) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
+  .dv-job .progress { height: 8px; }
+  .dv-job-facts { display: flex; justify-content: space-between; gap: var(--sp-3); }
+
+  .dv-toolzone { grid-column: 1 / -1; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); border-bottom: 1px solid var(--line); container-type: inline-size; }
+  .dv-tcards { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 340px)) minmax(0, 290px); gap: var(--sp-3); align-items: stretch; }
+  /* below ~1080 px the bed card becomes a full-width row under the toolheads */
+  @container (max-width: 1080px) {
+    .dv-tcards { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+    .dv-bed { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+    .dv-bed .dv-bed-hd { border-bottom: 0; border-right: 1px solid var(--line); }
+    .dv-bed .dv-th-body { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--sp-3) var(--sp-8); padding: var(--sp-3) var(--sp-4); }
+    .dv-bed .dv-temp-row { gap: var(--sp-5); }
+    .dv-bed .kv { grid-template-columns: repeat(3, max-content max-content); gap: 4px var(--sp-3); }
+    .dv-bed .kv dd { margin-right: var(--sp-5); }
+    .dv-bed .dv-th-acts { margin: 0 0 0 auto; }
+  }
+  .dv-th-body .kv { gap: 4px var(--sp-3); font-size: var(--fs-1); }
+
+  /* recent prints: fitted to the pane by JS (--cols × --rows), never scrolls; .compact = picture beside the text */
+  .dv-prints { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .dv-pgrid { height: 100%; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 460px)); grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr)); gap: var(--sp-3); padding: var(--sp-4); }
+  .dv-pcard { display: flex; flex-direction: column; min-height: 0; }
+  .dv-pcard .thumb { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; }
+  .dv-pcard-body { flex: none; padding: var(--sp-2) var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-1); }
+  .dv-pgrid.compact { padding: var(--sp-3) var(--sp-4); }
+  .dv-pgrid.compact .dv-pcard { flex-direction: row; }
+  .dv-pgrid.compact .thumb { flex: none; width: 34%; max-width: 150px; }
+  .dv-pgrid.compact .thumb .corner { display: none; }
+  .dv-pgrid.compact .dv-pcard-body { flex: 1; min-width: 0; justify-content: center; }
+
+  /* right rail: move, speed and cooling */
+  .dv-ctrl { padding: var(--sp-3) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; }
+  .dv-ctrl > * { max-width: 380px; }
+  .dv-dro { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel-2); border-radius: var(--r-2); }
+  .dv-dro > div { display: flex; align-items: baseline; justify-content: center; gap: var(--sp-2); padding: var(--sp-2); border-left: 1px solid var(--line); }
+  .dv-dro > div:first-child { border-left: 0; }
+  .dv-jog { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: var(--sp-4); }
+  .dv-dpad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, 36px); gap: var(--sp-1); }
+  .dv-zcol { display: grid; grid-template-rows: repeat(3, 36px); gap: var(--sp-1); }
+  .dv-dpad .btn, .dv-zcol .btn { width: 100%; padding: 0; }
+
+  /* ------------------------------------------------------------------ fleet: 2–4 side-by-side panes, 5+ a grid */
+  .dv-split { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
+  .dv-fpane { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); cursor: pointer; container-type: inline-size; }
+  .dv-fpane:first-child { border-left: 0; }
+  .dv-fpane:hover .pane-head { background: var(--panel); }
+  .dv-fpane .dv-cam { max-height: 46%; }
+  .dv-fpane .dv-cam img { object-fit: contain; }
+  .dv-fjob { flex: none; padding: var(--sp-3) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); border-bottom: 1px solid var(--line); }
+  .dv-fjob .progress { height: 8px; }
+  .dv-ffacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: var(--sp-3) var(--sp-4); }
+  .dv-mths { flex: none; display: grid; grid-template-columns: repeat(var(--m2, 2), minmax(0, 1fr)); gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); }
+  @container (min-width: 700px) { .dv-mths { grid-template-columns: repeat(var(--m4, 4), minmax(0, 1fr)); } }
+  .dv-fchart { flex: 1 1 120px; min-height: 0; display: flex; flex-direction: column; }
+  .dv-fgrid { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--sp-5); background: var(--bg); display: grid; gap: var(--sp-4); align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); grid-auto-rows: max-content; }
+  .dv-fgrid .dv-fpane { border: 1px solid var(--line); }
+  .dv-fgrid .dv-fpane .dv-cam { max-height: none; }
+  .dv-fgrid .dv-fpane .dv-cam img { object-fit: cover; }
+  .dv-fgrid .dv-mths { border-bottom: 0; }
+
+  /* ------------------------------------------------------------------ dialogs (portalled to <body>) */
+  .dialog.dv-calib { width: min(960px, 100%); }
+  .dv-cgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: 0; overflow: auto; }
+  .dv-cbed { padding: var(--sp-4) var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); border-right: 1px solid var(--line); }
+  .dv-cother { display: flex; flex-direction: column; }
+  .dv-crow { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--line); flex: 1; }
+  .dv-crow:last-child { border-bottom: 0; }
+  .dv-crow .grow { display: flex; flex-direction: column; gap: 3px; }
+  .dv-crow .btn { min-width: 84px; }
+  /* bed height map: each cell mixes --c (below/above the mean) by --p into the panel */
+  .dv-meshbox { width: min(100%, 430px); flex: none; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--sp-1); }
+  .dv-meshbox .yax { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
+  .dv-meshbox .xax { grid-column: 2; display: flex; justify-content: space-between; }
+  .dv-mesh { display: grid; grid-template-columns: repeat(var(--mesh-n, 11), 1fr); gap: 2px; width: min(100%, 400px); aspect-ratio: 1; flex: none; }
+  .dv-mesh i {
+    border-radius: var(--r-0); background: color-mix(in srgb, var(--c, var(--info)) var(--p, 0%), var(--panel-3)); display: grid; place-items: center;
+    font-style: normal; font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg);
+  }
+  /* the legend is data: a ramp over the same tokens the cells use */
+  .dv-ramp { height: 8px; width: 100%; max-width: 220px; border-radius: var(--r-pill); background: linear-gradient(to right, var(--info), var(--panel-3), var(--hot)); }
+  .dv-ramp + .row { width: 100%; max-width: 220px; }
+  .dv-settings .stats { grid-template-columns: repeat(2, 1fr); }
+  .dv-settings .setting .control { display: flex; align-items: center; gap: var(--sp-3); }
+}

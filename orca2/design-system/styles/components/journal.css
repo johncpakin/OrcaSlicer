@@ -1,0 +1,246 @@
+/* Orca v2 design system — journal.css
+   The Journal screen (mockups/journal.html, UX-REVIEW §3.6): a browse window. Sidebar facets · header 56 · totals 48 ·
+   verdict banner 44 (opens to 122) · filters 40 · list scrolls. Timeline (day groups of entry rows) and By part (one row per part,
+   expandable to its runs, Compare two). Scoped to the screen root (.o2-journal) so the generic mockup names
+   (.filters, .day, .entry, .verdict …) never collide with other screens or info.css.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  .o2-journal { flex: 1 1 auto; min-height: 0; min-width: 0; }
+  .o2-journal .sidebar .pane-body { display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-4) var(--sp-3); }
+  .o2-journal .facet .navitem .count { margin-left: auto; }
+  /* a filter you switch on and off carries a tick box: ticked means "only these", and a click takes it off again */
+  .o2-journal .facet .navitem .box { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: var(--r-1); background: var(--surface); color: var(--accent-fg); transition: background var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
+  .o2-journal .facet .navitem .box .ic { width: 12px; height: 12px; color: inherit; }
+  .o2-journal .facet .navitem[aria-checked="true"] { background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .o2-journal .facet .navitem[aria-checked="true"] .box { background: var(--accent); border-color: var(--accent); }
+  .o2-journal .facet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .o2-journal .facet-clear { display: inline-flex; align-items: center; gap: 3px; border: 0; background: none; padding: 0; font: inherit; font-size: var(--fs-0); font-weight: var(--fw-semibold); text-transform: none; letter-spacing: 0; color: var(--accent); cursor: pointer; transition: opacity var(--dur-fast) var(--ease-standard); }
+  .o2-journal .facet-clear:hover { text-decoration: underline; }
+  .o2-journal .facet-clear .ic { width: 12px; height: 12px; }
+  .o2-journal .facet-clear.off { opacity: 0; pointer-events: none; }
+  .o2-journal .facet .navitem .sw { width: 8px; height: 8px; border-radius: 50%; flex: none; padding: 0; }
+
+  /* totals line, bound to the active filter */
+  .o2-journal .win-strip.totals { height: 48px; gap: 0; padding: 0 var(--sp-5); font-size: var(--fs-2); color: var(--fg-2); white-space: nowrap; }
+  .o2-journal .totals .eyebrow { margin-right: var(--sp-3); }
+  .o2-journal .totals .t { display: inline-flex; align-items: center; gap: 5px; padding-right: var(--sp-3); margin-right: var(--sp-3); border-right: 1px solid var(--line); }
+  .o2-journal .totals .t:last-of-type { border-right: 0; }
+  .o2-journal .totals .t b { font-family: var(--font-display); font-size: var(--fs-4); font-weight: var(--fw-semibold); color: var(--fg); font-variant-numeric: tabular-nums; }
+  .o2-journal .totals .t .ok { color: var(--ok); }
+  .o2-journal .totals .t .warn { color: var(--warn); }
+  .o2-journal .totals .t .danger { color: var(--danger); }
+  .o2-journal .totals .t small { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); }
+  .o2-journal .totals .src { margin-left: auto; }
+
+  /* needs your verdict: a 44 px banner (.vbar) that opens to one row of ≤ 3 cards + "and n more" (.vbody).
+     Not a .win-strip: open it is taller than --h-strip. */
+  .o2-journal .vstrip { flex: none; min-width: 0; border-bottom: 1px solid var(--line); background: var(--warn-soft); box-shadow: inset 3px 0 0 var(--warn); }
+  .o2-journal .vstrip .vbar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 var(--sp-5); min-width: 0; cursor: pointer; }
+  .o2-journal .vstrip .vtitle { flex: none; display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-ui); font-size: var(--fs-3); font-weight: var(--fw-semibold); line-height: var(--lh-none); color: var(--fg); white-space: nowrap; }
+  .o2-journal .vstrip .vtitle .ic { width: 16px; height: 16px; color: var(--warn); stroke-width: 2; }
+  .o2-journal .vstrip .vcount { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--r-pill); background: var(--panel); border: 1px solid var(--line); font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .o2-journal .vstrip .stack { flex: none; display: inline-flex; margin-left: var(--sp-2); }
+  .o2-journal .vstrip .stack .thumb { width: 28px; height: 28px; border-radius: var(--r-1); border: 1px solid var(--line); margin-left: -8px; box-shadow: -2px 0 0 var(--warn-soft); }
+  .o2-journal .vstrip .stack .thumb:first-child { margin-left: 0; box-shadow: none; }
+  .o2-journal .vstrip .peek { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-2); font-size: var(--fs-1); }
+  .o2-journal .vstrip .peek b { color: var(--fg); font-weight: var(--fw-medium); }
+  .o2-journal .vstrip .toggle { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-1); height: 26px; padding: 0 9px 0 11px; border-radius: var(--r-1); border: 1px solid var(--line-strong); background: var(--panel); color: var(--fg); font-size: var(--fs-1); font-weight: var(--fw-medium); white-space: nowrap; }
+  .o2-journal .vstrip .toggle:hover { background: var(--panel-2); }
+  .o2-journal .vstrip .toggle[disabled] { opacity: .5; cursor: default; }
+  .o2-journal .vstrip .vbody { display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5) 14px; min-width: 0; }
+  .o2-journal .vcard { flex: 1 1 0; min-width: 0; max-width: 420px; display: flex; align-items: center; gap: 10px; height: 64px; padding: 6px 8px 6px 6px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--panel); cursor: pointer; }
+  .o2-journal .vcard .thumb { width: 48px; height: 48px; flex: none; border-radius: var(--r-1); }
+  .o2-journal .vcard .t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .o2-journal .vcard .t b { font-size: var(--fs-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .o2-journal .vcard .t b .v { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); font-weight: var(--fw-regular); margin-left: 4px; }
+  .o2-journal .vcard .t small { color: var(--fg-3); font-size: var(--fs-0); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .o2-journal .vcard .open { flex: none; }
+  .o2-journal .vcard.tagging { flex: 2 1 0; max-width: 720px; gap: 12px; }
+  .o2-journal .vcard.tagging .t { flex: 0 1 150px; }
+  .o2-journal .vcard.tagging .chips { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 3px; }
+  .o2-journal .vcard.tagging .chip { height: 21px; padding: 0 7px; font-size: var(--fs-0); }
+  .o2-journal .vcard.tagging .chip[aria-pressed="true"] { background: var(--danger); color: var(--fg-inv); border-color: transparent; }
+  .o2-journal .vcard.tagging .pill { flex: none; }
+  .o2-journal .vmore { flex: none; display: inline-flex; align-items: center; gap: 4px; align-self: center; height: 32px; padding: 0 10px; border-radius: var(--r-2); border: 1px dashed var(--line-strong); color: var(--fg-2); font-size: var(--fs-1); font-weight: var(--fw-medium); background: transparent; cursor: pointer; white-space: nowrap; }
+  .o2-journal .vmore:hover { border-color: var(--accent); color: var(--accent-soft-fg); }
+  /* one-click verdict buttons (row direction: info.css .verdict is the inspector's column block) */
+  .o2-journal .verdict { display: inline-flex; flex-direction: row; gap: 3px; flex: none; }
+  .o2-journal .verdict .btn { height: 26px; padding: 0 9px; font-size: var(--fs-0); }
+  .o2-journal .verdict .btn.pass { color: var(--ok-fg); border-color: var(--ok); }
+  .o2-journal .verdict .btn.pass:hover { background: var(--ok-soft); }
+  .o2-journal .verdict .btn.partial { color: var(--warn-fg); border-color: var(--warn); }
+  .o2-journal .verdict .btn.partial:hover { background: var(--warn-soft); }
+  .o2-journal .verdict .btn.fail { color: var(--danger-fg); border-color: var(--danger); }
+  .o2-journal .verdict .btn.fail:hover { background: var(--danger-soft); }
+  .o2-journal .verdict.mini .btn { height: 22px; padding: 0 6px; }
+  .o2-journal .verdict.mini .btn .ic { width: 12px; height: 12px; }
+
+  /* filters row */
+  .o2-journal .filters { flex: none; height: 40px; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); min-width: 0; }
+  .o2-journal .filters .search { flex: 0 1 300px; min-width: 180px; }
+  .o2-journal .filters .chiprow { display: flex; gap: 5px; align-items: center; flex: none; }
+  .o2-journal .filters .seg { flex: none; }
+  .o2-journal .filters .select { width: 112px; flex: none; }
+  .o2-journal .results-note { margin-left: auto; display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: var(--fs-1); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .o2-journal .results-note b { color: var(--fg); font-weight: var(--fw-semibold); }
+  .o2-journal .results-note .chip { height: 22px; font-size: var(--fs-0); }
+
+  /* timeline list (scrolls) */
+  .o2-journal .pane-body.list { padding: var(--sp-3) var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); }
+  .o2-journal .day { display: grid; grid-template-columns: 104px 1fr; gap: var(--sp-3); }
+  .o2-journal .day .dh { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 2px; padding-top: 8px; }
+  .o2-journal .day .dh b { font-family: var(--font-display); font-size: var(--fs-5); font-weight: var(--fw-semibold); line-height: var(--lh-none); }
+  .o2-journal .day .dh .rel { color: var(--fg-2); font-size: var(--fs-1); }
+  .o2-journal .day .dh small { color: var(--fg-3); font-size: var(--fs-0); font-family: var(--font-mono); }
+  .o2-journal .entries { display: flex; flex-direction: column; }
+  .o2-journal .entries .head, .o2-journal .entry { display: grid; grid-template-columns: 46px 40px minmax(170px, 1.3fr) minmax(96px, .7fr) 136px 112px 54px 112px minmax(132px, .6fr); gap: 10px; align-items: center; }
+  .o2-journal .entries .head { position: sticky; top: 0; z-index: 1; padding: 7px var(--sp-4); background: var(--panel-2); border-bottom: 1px solid var(--line); font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-tight); text-transform: uppercase; color: var(--fg-2); }
+  .o2-journal .entries .head .r { text-align: right; }
+  .o2-journal .entry { padding: 8px var(--sp-4); border-bottom: 1px solid var(--line); cursor: pointer; min-width: 0; color: inherit; }
+  .o2-journal .entry:last-child { border-bottom: 0; }
+  .o2-journal .entry:hover { background: var(--panel-2); }
+  .o2-journal .entry:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .o2-journal .entry > * { min-width: 0; }
+  .o2-journal .entry .time { font-family: var(--font-mono); font-size: var(--fs-1); color: var(--fg-2); display: flex; flex-direction: column; gap: 3px; }
+  .o2-journal .entry .time .type { font-family: var(--font-ui); font-size: var(--fs-0); color: var(--fg-3); display: inline-flex; align-items: center; gap: 3px; }
+  .o2-journal .entry .time .type .ic { width: 12px; height: 12px; }
+  .o2-journal .entry .thumb { border-radius: var(--r-1); }
+  .o2-journal .entry .what { display: flex; flex-direction: column; gap: 3px; }
+  .o2-journal .entry .what .name { font-weight: var(--fw-semibold); font-size: var(--fs-2); display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .o2-journal .entry .what .name .v { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); font-weight: var(--fw-regular); flex: none; }
+  .o2-journal .entry .what .meta .kind { font-size: var(--fs-0); flex: none; }
+  .o2-journal .entry .what .meta { display: flex; align-items: center; gap: 5px; color: var(--fg-2); font-size: var(--fs-1); min-width: 0; }
+  .o2-journal .entry .what .meta .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .o2-journal .entry .what .meta .tag { flex: none; }
+  .o2-journal .runb { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 6px; border-radius: var(--r-pill); font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-2); background: var(--panel-2); border: 1px solid var(--line); cursor: pointer; }
+  .o2-journal .runb:hover { border-color: var(--accent); color: var(--accent-soft-fg); background: var(--accent-soft); }
+  .o2-journal .runb .ic { width: 11px; height: 11px; }
+  .o2-journal .entry .printer { display: flex; align-items: center; gap: 6px; font-size: var(--fs-1); }
+  .o2-journal .entry .printer .sw { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--line-strong); flex: none; background: var(--swatch, var(--fg-3)); }
+  .o2-journal .entry .preset { font-size: var(--fs-1); color: var(--fg-2); display: flex; flex-direction: column; gap: 1px; }
+  .o2-journal .entry .preset span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .o2-journal .entry .preset .fil { color: var(--fg-3); font-family: var(--font-mono); font-size: var(--fs-0); }
+  .o2-journal .entry .times { font-family: var(--font-mono); font-size: var(--fs-1); display: flex; flex-direction: column; gap: 1px; }
+  .o2-journal .entry .times .est { color: var(--fg-3); font-size: var(--fs-0); }
+  .o2-journal .entry .times .d { font-size: var(--fs-0); margin-left: 4px; }
+  .o2-journal .entry .times .d.over { color: var(--warn); }
+  .o2-journal .entry .times .d.under { color: var(--ok); }
+  .o2-journal .entry .g { font-family: var(--font-mono); font-size: var(--fs-1); text-align: right; }
+  .o2-journal .entry .live { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .o2-journal .entry .live small { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .o2-journal .entry .tail { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .o2-journal .entry .tail .ph { width: 40px; aspect-ratio: 4/3; border-radius: var(--r-1); overflow: hidden; background: var(--viewport-bg); flex: none; }
+  .o2-journal .entry .tail .ph svg { display: block; width: 100%; height: 100%; }
+  .o2-journal .entry .tail .ic.chev { color: var(--fg-3); flex: none; }
+  .o2-journal .entry .tail .act .btn.sm { height: 24px; padding: 0 8px; }
+  .o2-journal .entry:hover .tail .ph { display: none; }
+  .o2-journal .entry .out { display: flex; align-items: center; }
+  .o2-journal .entry .out .verdict.mini { display: none; }
+  .o2-journal .entry:hover .out.pending .pill, .o2-journal .entry:focus-within .out.pending .pill { display: none; }
+  .o2-journal .entry:hover .out.pending .verdict.mini, .o2-journal .entry:focus-within .out.pending .verdict.mini { display: inline-flex; }
+  @media (max-width: 1360px) {
+    .o2-journal .entries .head, .o2-journal .entry { grid-template-columns: 46px 40px minmax(150px, 1.3fr) minmax(84px, .7fr) 120px 104px 52px 104px minmax(120px, .6fr); }
+    .o2-journal .results-note .rng { display: none; }
+  }
+
+  /* by part: one row per part, expandable to its runs */
+  .o2-journal .parts .phead, .o2-journal .prow { display: grid; grid-template-columns: 16px 40px minmax(180px, 1.5fr) 64px 88px 128px minmax(110px, 1fr) 104px 96px; gap: 12px; align-items: center; }
+  .o2-journal .parts .phead { position: sticky; top: 0; z-index: 1; padding: 7px var(--sp-4); background: var(--panel-2); border-bottom: 1px solid var(--line); font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-tight); text-transform: uppercase; color: var(--fg-2); }
+  .o2-journal .parts .phead .r, .o2-journal .prow .ptot { text-align: right; }
+  .o2-journal .pgroup { border-bottom: 1px solid var(--line); }
+  .o2-journal .pgroup:last-child { border-bottom: 0; }
+  .o2-journal .prow { padding: 8px var(--sp-4); cursor: pointer; min-width: 0; }
+  .o2-journal .prow > * { min-width: 0; }
+  .o2-journal .prow:hover { background: var(--panel-2); }
+  .o2-journal .prow:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .o2-journal .prow .chev { color: var(--fg-3); transition: transform var(--dur-fast); }
+  .o2-journal .pgroup.open > .prow { background: var(--panel-2); }
+  .o2-journal .pgroup.open > .prow .chev { transform: rotate(90deg); color: var(--fg); }
+  .o2-journal .prow .thumb { border-radius: var(--r-1); }
+  .o2-journal .pname { display: flex; flex-direction: column; gap: 3px; }
+  .o2-journal .pname b { font-size: var(--fs-2); font-weight: var(--fw-semibold); }
+  .o2-journal .pname .vers { display: flex; gap: 4px; align-items: center; }
+  .o2-journal .pname .v { display: inline-flex; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-2); background: var(--panel-2); border: 1px solid var(--line); padding: 0 5px; border-radius: var(--r-1); }
+  .o2-journal .pname .sl { font-size: var(--fs-0); color: var(--fg-3); margin-left: 2px; }
+  .o2-journal .pruns, .o2-journal .prate, .o2-journal .plast, .o2-journal .ptot { display: flex; flex-direction: column; gap: 2px; }
+  .o2-journal .pruns b, .o2-journal .prate b { font-family: var(--font-display); font-size: var(--fs-4); font-weight: var(--fw-semibold); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
+  .o2-journal .prate b.ok { color: var(--ok); }
+  .o2-journal .prate b.warn { color: var(--warn); }
+  .o2-journal .prate b.danger { color: var(--danger); }
+  .o2-journal .pruns small, .o2-journal .prate small, .o2-journal .plast small, .o2-journal .ptot small { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); white-space: nowrap; }
+  .o2-journal .plast { align-items: flex-start; }
+  .o2-journal .ptot { align-items: flex-end; font-family: var(--font-mono); font-size: var(--fs-1); white-space: nowrap; }
+  .o2-journal .phist { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .o2-journal .hd { width: 10px; height: 10px; border-radius: 50%; background: var(--fg-3); flex: none; }
+  .o2-journal .hd.pass { background: var(--ok); }
+  .o2-journal .hd.fail { background: var(--danger); }
+  .o2-journal .hd.partial { background: var(--warn); }
+  .o2-journal .hd.cancelled { background: var(--muted-fg); opacity: .5; }
+  .o2-journal .hd.printing { background: var(--info); }
+  .o2-journal .hd.pending { background: transparent; box-shadow: inset 0 0 0 1.5px var(--fg-3); }
+  .o2-journal .pact { display: flex; justify-content: flex-end; }
+  .o2-journal .pact .btn.sm { height: 24px; padding: 0 8px; white-space: nowrap; }
+  .o2-journal .pruns-list { display: none; background: var(--panel-2); border-top: 1px solid var(--line); padding: 4px 0 6px; }
+  .o2-journal .pgroup.open .pruns-list { display: block; }
+  .o2-journal .pruns-list .none { padding: 10px 16px; }
+  .o2-journal .prun { display: grid; grid-template-columns: 22px 44px 64px 30px minmax(110px, 1fr) 118px 56px 150px minmax(80px, .8fr) 136px 92px 14px; gap: 10px; align-items: center; margin: 0 var(--sp-3) 0 calc(var(--sp-4) + 28px); padding: 6px 10px; border-radius: var(--r-1); color: inherit; font-size: var(--fs-1); min-width: 0; cursor: pointer; }
+  .o2-journal .prun > * { min-width: 0; }
+  .o2-journal .prun:hover, .o2-journal .prun.picked { background: var(--panel); box-shadow: var(--sh-1); }
+  .o2-journal .prun .cb { width: 14px; height: 14px; margin: 0; }
+  .o2-journal .prun .no { font-family: var(--font-mono); font-weight: var(--fw-medium); display: inline-flex; align-items: center; gap: 4px; }
+  .o2-journal .prun .no .base { font-family: var(--font-ui); font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-tight); text-transform: uppercase; color: var(--accent-soft-fg); background: var(--accent-soft); padding: 1px 5px; border-radius: var(--r-pill); }
+  .o2-journal .prun .when, .o2-journal .prun .pp, .o2-journal .prun .tm { display: flex; flex-direction: column; gap: 1px; }
+  .o2-journal .prun small { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); white-space: nowrap; }
+  .o2-journal .prun .v, .o2-journal .prun .tm, .o2-journal .prun .g { font-family: var(--font-mono); }
+  .o2-journal .prun .v { color: var(--fg-2); font-size: var(--fs-0); }
+  .o2-journal .prun .tm { white-space: nowrap; }
+  .o2-journal .prun .tm .over { color: var(--warn-fg); }
+  .o2-journal .prun .tm .under { color: var(--ok-fg); }
+  .o2-journal .prun .g { text-align: right; }
+  .o2-journal .prun .out { display: flex; align-items: center; gap: 6px; }
+  .o2-journal .prun .tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .o2-journal .prun .act { display: flex; justify-content: flex-end; }
+  .o2-journal .prun .act .btn.sm { height: 22px; padding: 0 7px; }
+  .o2-journal .prun .chev { color: var(--fg-3); }
+  .o2-journal .dchip { display: inline-block; padding: 1px 7px; border-radius: var(--r-pill); font-family: var(--font-mono); font-size: var(--fs-0); background: var(--info-soft); color: var(--info-fg); white-space: nowrap; }
+  .o2-journal .dchip.zero { background: var(--panel); color: var(--fg-3); }
+  .o2-journal .pfoot { display: flex; align-items: center; gap: 10px; margin: 4px var(--sp-3) 2px calc(var(--sp-4) + 28px); padding: 6px 10px; font-size: var(--fs-1); color: var(--fg-2); }
+  .o2-journal .pfoot b { color: var(--fg); }
+  .o2-journal .pfoot .btn { margin-left: auto; }
+  @media (max-width: 1360px) {
+    .o2-journal .parts .phead, .o2-journal .prow { grid-template-columns: 16px 36px minmax(150px, 1.5fr) 56px 76px 118px minmax(80px, 1fr) 92px 92px; gap: 10px; }
+    .o2-journal .prun { grid-template-columns: 22px 36px 56px 26px minmax(90px, 1fr) 108px 52px 120px minmax(60px, .7fr) 118px 84px 14px; gap: 8px; margin-left: var(--sp-4); }
+  }
+  .o2-journal .list .empty { flex: 1 1 auto; justify-content: center; }
+  .o2-journal .loading { flex: 1 1 auto; }
+
+  /* Selected (open in the docked inspector) vs hover: two independent states that never fight over a border.
+     The global [data-inspected] highlight (inspector.css) recolours border + adds a 1px ring; on a list row that
+     only has a bottom border it showed as a green underline, and the next row's hover background painted over the
+     ring. Rows here use a tinted fill + accent bar instead; hover only changes the background. */
+  .o2-journal .entry[data-inspected="true"], .o2-journal .prow[data-inspected="true"], .o2-journal .prun[data-inspected="true"] {
+    border-color: var(--line); box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft);
+  }
+  .o2-journal .prun[data-inspected="true"] { box-shadow: inset 3px 0 0 var(--accent), var(--sh-1); }
+  .o2-journal .entry[data-inspected="true"]:hover, .o2-journal .prow[data-inspected="true"]:hover { background: var(--accent-soft); }
+  .o2-journal .entry:last-child[data-inspected="true"] { border-bottom: 0; }
+
+  /* a number never wraps away from its unit (fmt uses no-break spaces; these columns also never wrap) */
+  .o2-journal .entry .g, .o2-journal .entry .times > span, .o2-journal .entry .time, .o2-journal .entry .preset span,
+  .o2-journal .prun .g, .o2-journal .prun .tm, .o2-journal .entries .head > span { white-space: nowrap; }
+  .o2-journal .entries .head > span { overflow: hidden; text-overflow: ellipsis; }
+
+  /* timelapse marker in the row tail */
+  .o2-journal .entry .tail .tl { display: inline-flex; color: var(--fg-2); }
+  .o2-journal .entry:hover .tail .tl { display: none; }
+
+  /* printer-history sync status in the header */
+  .o2-journal .o2-sync { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; border: 0; border-radius: var(--r-2);
+    background: transparent; color: var(--fg-3); font-size: var(--fs-1); white-space: nowrap; cursor: pointer; }
+  .o2-journal .o2-sync:hover { background: var(--panel-2); color: var(--fg-2); }
+  .o2-journal .o2-sync:disabled { cursor: default; }
+  .o2-journal .o2-sync.warn { color: var(--warn-fg, var(--warn)); }
+  .o2-journal .o2-sync.busy .ic { animation: o2-sync-spin 1s linear infinite; }
+  @keyframes o2-sync-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .o2-journal .o2-sync.busy .ic { animation: none; } }
+}

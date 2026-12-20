@@ -1,0 +1,65 @@
+/* Orca v2 design system — overlays.css
+   Dialog scrim, dialogs, sheets, drop zone, toasts, menus, popovers.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* dialogs, sheets, toasts */
+  .o2-scrim {
+    position: fixed; inset: 0; background: var(--scrim); backdrop-filter: blur(2px);
+    display: grid; place-items: center; z-index: var(--z-dialog); padding: 24px;
+    animation: o2-fade var(--dur-fast) var(--ease-standard);
+  }
+  .o2-scrim.sheet { place-items: stretch end; grid-template-columns: 1fr auto; padding: 0; }
+  .dialog {
+    background: var(--panel); border-radius: var(--r-3); box-shadow: var(--sh-3);
+    width: min(560px, 100%); max-height: calc(100% - 48px); display: flex; flex-direction: column; overflow: hidden;
+    animation: o2-rise var(--dur-dialog) var(--ease-standard);
+  }
+  .dialog.wide { width: min(880px, 100%); }
+  .dialog.narrow { width: min(420px, 100%); }
+  .dialog-head { display: flex; align-items: center; gap: var(--sp-3); padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .dialog-head h2 { font-size: var(--fs-5); }
+  .dialog-head .o2-iconbtn, .dialog-head > .btn.close { margin-left: auto; }
+  .dialog-body { padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: var(--sp-4); }
+  .dialog-foot { display: flex; align-items: center; gap: var(--sp-2); padding: 12px 18px; border-top: 1px solid var(--line); background: var(--panel-2); }
+  .dialog-foot .spacer { flex: 1; }
+  .sheet .dialog { grid-column: 2; width: min(520px, 100vw); max-height: none; height: 100%; border-radius: 0; animation: o2-slide var(--dur-enter) var(--ease-standard); }
+  .dropzone {
+    border: 2px dashed var(--line-strong); border-radius: var(--r-3); padding: 28px; text-align: center; color: var(--fg-2);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--panel-2); transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .dropzone.over, .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .dropzone .ic { width: 32px; height: 32px; stroke-width: 1.4; color: var(--accent); }
+  .dropzone strong { color: var(--fg); font-size: var(--fs-3); }
+  .o2-toasts { position: fixed; right: 20px; bottom: 44px; display: flex; flex-direction: column; gap: 8px; z-index: var(--z-toast); pointer-events: none; }
+  .toast {
+    pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-2);
+    background: var(--fg); color: var(--fg-inv); font-size: var(--fs-2); font-weight: var(--fw-medium); box-shadow: var(--sh-3);
+    animation: o2-rise var(--dur-enter) var(--ease-standard); max-width: 380px;
+  }
+  .toast .ic { color: var(--accent); }
+  .toast .btn { margin-left: 6px; }
+  .toast.ok .ic { color: var(--ok); } .toast.warn .ic { color: var(--warn); } .toast.danger .ic { color: var(--danger); }
+  .toast.out { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-leave), transform var(--dur-leave); }
+  @keyframes o2-fade { from { opacity: 0 } }
+  @keyframes o2-rise { from { opacity: 0; transform: translateY(8px) } }
+  @keyframes o2-slide { from { transform: translateX(24px); opacity: 0 } }
+  @media (prefers-reduced-motion: reduce) { .o2-scrim, .dialog, .toast, .sheet .dialog { animation: none; } }
+
+  /* menus */
+  .menu { position: absolute; z-index: var(--z-menu); min-width: 180px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-2); box-shadow: var(--sh-2); padding: 4px; display: flex; flex-direction: column; }
+  .menu button { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; background: transparent; border-radius: var(--r-1); text-align: left; font-size: var(--fs-2); color: var(--fg); }
+  .menu button:hover { background: var(--panel-2); }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+  /* popovers + action menus (Orca2.menu, Orca2.popover) */
+  .o2-pop { position: fixed; left: var(--x, auto); top: var(--y, auto); width: var(--pop-w, auto); z-index: var(--z-popover); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-2); box-shadow: var(--sh-2); padding: 12px 14px; max-width: 420px; animation: o2-fade var(--dur-pop) var(--ease-standard); }
+  .o2-pop h4 { font-size: var(--fs-2); font-weight: var(--fw-semibold); margin-bottom: 8px; }
+  /* the full text of something cut off, beside it: placed by JS via cssVars({ "--x", "--y" }), never in the way of the pointer */
+  .o2-tip { position: fixed; left: var(--x, 0); top: var(--y, 0); transform: translateY(-50%); z-index: var(--z-popover); max-width: 420px; padding: 5px var(--sp-2); background: var(--panel); color: var(--fg); border: 1px solid var(--line-strong); border-radius: var(--r-2); box-shadow: var(--sh-2); font-size: var(--fs-1); overflow-wrap: anywhere; pointer-events: none; animation: o2-tip-in var(--dur-fast) var(--ease-out); }
+  @keyframes o2-tip-in { from { opacity: 0; transform: translateY(-50%) translateX(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .o2-tip { animation: none; } }
+  .menu.o2-menu { position: fixed; left: var(--x, auto); top: var(--y, auto); }   /* anchored by JS via cssVars({ "--x", "--y" }) */
+  .menu button .faint { margin-left: auto; padding-left: var(--sp-3); }
+  .menu button.danger { color: var(--danger); }
+  .menu button .check { width: var(--size-icon); flex: none; display: inline-flex; color: var(--accent); }   /* choice items: the chosen one */
+}

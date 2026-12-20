@@ -1,0 +1,107 @@
+/* Orca v2 design system — chrome.css
+   Window chrome: stage, window, title bar, traffic lights, brand, main tabs, printer chip, icon buttons, status bar, AI switch.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* window frame */
+  .o2-stage {
+    height: 100%;
+    overflow: auto;                /* the stage scrolls, never the body */
+    padding: var(--stage-pad) max(16px, env(safe-area-inset-right, 0px)) var(--stage-pad) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .o2-window {
+    min-width: var(--size-window-min);
+    height: calc(100% - 0px);
+    min-height: 720px;
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    border-radius: var(--r-window);
+    box-shadow: var(--sh-window);
+    overflow: hidden;
+  }
+  .o2-titlebar {
+    display: flex; align-items: center; gap: var(--sp-3);
+    height: var(--h-title); padding: 0 var(--sp-3) 0 var(--sp-4);
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    flex: none;
+  }
+  .o2-lights { display: flex; gap: 7px; margin-right: var(--sp-2); }
+  .o2-lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--line-strong); display: block; }
+  .o2-lights i:nth-child(1) { background: var(--light-close); } .o2-lights i:nth-child(2) { background: var(--light-min); } .o2-lights i:nth-child(3) { background: var(--light-max); }
+  .o2-brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: var(--fw-semibold); font-size: var(--fs-4); letter-spacing: var(--ls-brand); margin-right: var(--sp-3); }
+  .o2-brand .mark { width: 22px; height: 22px; border-radius: var(--r-2); background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; }
+  .o2-brand .mark svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .o2-brand sup { font-size: var(--fs-0); font-family: var(--font-mono); color: var(--fg-3); margin-left: 2px; font-weight: var(--fw-medium); }
+  .o2-tabs { display: flex; align-items: stretch; height: 100%; gap: 2px; }
+  .o2-tab {
+    display: flex; align-items: center; gap: 7px; padding: 0 12px;
+    font-size: var(--fs-3); font-weight: var(--fw-medium); color: var(--fg-2);
+    border-bottom: 2px solid transparent; border-top: 2px solid transparent;
+    text-decoration: none;
+  }
+  .o2-tab:hover { color: var(--fg); background: var(--panel-2); text-decoration: none; }
+  .o2-tab[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .o2-tab .ic { width: 15px; height: 15px; color: var(--fg-3); }
+  .o2-tab[aria-current="page"] .ic { color: var(--accent); }
+  .o2-tab.stock { color: var(--fg-3); }
+  .o2-right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
+  .o2-printer-chip {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 8px;
+    border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface);
+    font-size: var(--fs-1); font-weight: var(--fw-medium); color: var(--fg); cursor: pointer;
+    white-space: nowrap; flex: none;
+  }
+  .o2-printer-chip:hover { border-color: var(--line-strong); }
+  .o2-printer-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+  .o2-printer-chip .dot.printing { background: var(--info); box-shadow: 0 0 0 3px var(--info-soft); }
+  .o2-printer-chip .dot.offline { background: var(--fg-3); box-shadow: 0 0 0 3px var(--muted-soft); }
+  .o2-printer-chip .sep { color: var(--fg-3); }
+  .o2-iconbtn {
+    width: 30px; height: 30px; display: inline-grid; place-items: center;
+    border: 1px solid transparent; border-radius: var(--r-2); background: transparent; color: var(--fg-2);
+  }
+  .o2-iconbtn:hover { background: var(--panel-2); color: var(--fg); }
+  .o2-main {
+    flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: auto; position: relative;
+  }
+  /* rebuilt pages declare a window type (#app data-window="browse|detail|work"): the window never scrolls, panes do */
+  .o2-main[data-window] { overflow: hidden; }
+  .o2-main:has(> .insp.docked) { flex-direction: row; }
+  .o2-statusbar {
+    flex: none; height: var(--h-status); display: flex; align-items: center; gap: var(--sp-4);
+    padding: 0 var(--sp-4); font-size: var(--fs-0); color: var(--fg-3);
+    background: var(--panel); border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+  }
+  .o2-statusbar .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); display: inline-block; margin-right: 6px; }
+  .o2-statusbar .right { margin-left: auto; }
+  /* keep each segment on one line; pages may append segments (Device adds the selected printer's poll state) */
+  .o2-statusbar > span { white-space: nowrap; }
+  .o2-statusbar > span:not(.right) { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  /* Host mode (inside Orca): one screen fills its native Orca tab, edge to edge. Orca draws the window, the tab bar
+     and the status bar; the web app draws none of them. The inspector slides over this frame. */
+  .o2-host {
+    position: relative; height: 100%; min-height: 0; min-width: 0;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface);
+  }
+  .o2-host:has(> .insp) { overflow: hidden; }
+  .o2-host:has(> .insp.docked) { flex-direction: row; }
+
+  /* AI switch in the title bar; Studio-with-AI-off notice */
+  .o2-ai-toggle {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 9px;
+    border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface);
+    font-size: var(--fs-1); font-weight: var(--fw-semibold); color: var(--fg-2); letter-spacing: var(--ls-chip);
+  }
+  .o2-ai-toggle .ic { width: 14px; height: 14px; }
+  .o2-ai-toggle .sw { position: relative; width: 24px; height: 14px; border-radius: var(--r-pill); background: var(--line-strong); transition: background var(--dur-switch); }
+  .o2-ai-toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--knob); transition: transform var(--dur-switch); }
+  .o2-ai-toggle[aria-pressed="true"] { background: var(--ai-soft); border-color: transparent; color: var(--ai-fg); }
+  .o2-ai-toggle[aria-pressed="true"] .sw { background: var(--ai); }
+  .o2-ai-toggle[aria-pressed="true"] .sw::after { transform: translateX(10px); }
+  .o2-ai-toggle:hover { border-color: var(--line-strong); }
+  /* Studio opened with AI off: one notice over the window body */
+  .o2-aioff { position: absolute; inset: 0; z-index: var(--z-notice); background: var(--surface); display: grid; place-items: center; }
+}

@@ -1,0 +1,205 @@
+/* Orca v2 design system — media.css
+   Thumbnails (mm-grid ground), 3D viewer host, part card + grid, framed media viewer with segmented control and dimension callouts, filmstrip.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* part thumbnails */
+  .thumb {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; max-width: 100%;
+    background-color: var(--viewport-bg);
+    background-image:
+      linear-gradient(var(--grid-line-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+    background-position: center;
+    overflow: hidden;
+  }
+  /* Option 1 (Matte light drafting grid) & Option 2 (Soft studio spotlight halo) for dark models in dark mode */
+  .thumb[data-stage="light"],
+  .media[data-stage="light"] {
+    --viewport-bg: var(--stage-light-bg);
+    --grid-line: var(--stage-light-grid);
+    --grid-line-major: var(--stage-light-grid-major);
+    background-color: var(--stage-light-bg);
+    background-image:
+      linear-gradient(var(--stage-light-grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--stage-light-grid-major) 1px, transparent 1px),
+      linear-gradient(var(--stage-light-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--stage-light-grid) 1px, transparent 1px);
+    background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+    background-position: center;
+  }
+  .thumb[data-stage="halo"],
+  .media[data-stage="halo"] {
+    background-color: var(--viewport-bg);
+    background-image:
+      radial-gradient(circle at 50% 52%, var(--stage-halo-core) 0%, var(--stage-halo-mid) 48%, transparent 78%),
+      linear-gradient(var(--grid-line-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 100% 100%, 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+    background-position: center;
+  }
+  .media[data-stage="light"] .stage > .thumb,
+  .media[data-stage="halo"] .stage > .thumb { background-image: none; background-color: transparent; }
+  .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .thumb.sq { aspect-ratio: 1; }
+  .thumb.wide { aspect-ratio: 16 / 9; }
+  .thumb .corner { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+  .thumb .corner.br { top: auto; left: auto; right: 8px; bottom: 8px; }
+  .thumb .corner.tr { left: auto; right: 8px; }
+  .viewer3d { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--viewport-bg); border-radius: var(--r-3); overflow: hidden; cursor: grab; }
+  .viewer3d canvas { display: block; width: 100%; height: 100%; }
+  .viewer3d:active { cursor: grabbing; }
+  .viewer3d .hud { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); }
+
+  /* part card */
+  .part-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; cursor: pointer; }
+  .part-card:hover { text-decoration: none; }
+  .part-card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .part-card .name { font-weight: var(--fw-semibold); font-size: var(--fs-3); display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .part-card .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .part-card .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; font-size: var(--fs-1); color: var(--fg-3); font-family: var(--font-mono); }
+  .part-card .meta > span { white-space: nowrap; }
+  .part-card .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .part-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-4); }
+
+  /* media viewer: one framed stage with a segmented control (inspector, detail views) */.media {
+    position: relative; flex: none; width: 100%; height: var(--media-h, 400px); overflow: hidden;   /* --media-h: sized to the column (inspector) */
+    background: var(--viewport-bg); border: 1px solid var(--line); border-radius: var(--r-3);
+  }
+  .media .stage { position: absolute; inset: 0; }
+  .media .stage.viewer3d { width: auto; aspect-ratio: auto; border-radius: 0; background: transparent; }
+  .media .stage .hud { display: none; }
+  .media .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .media .media-seg { position: absolute; top: var(--sp-3); left: var(--sp-3); z-index: 3; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); box-shadow: var(--sh-1); }
+  .media .stage-seg { position: absolute; top: var(--sp-3); right: var(--sp-3); z-index: 3; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); box-shadow: var(--sh-1); }
+  .media .stage-seg button { height: 26px; padding: 0 9px; font-size: var(--fs-0); color: var(--fg-2); }
+  .media .stage-seg button[aria-pressed="true"] { color: var(--fg); }
+  .media .media-seg button { height: 28px; padding: 0 12px; font-size: var(--fs-1); color: var(--fg-2); }
+  .media .media-seg button[aria-pressed="true"] { color: var(--fg); }
+  .media .media-seg button[disabled] { opacity: .5; pointer-events: none; }
+  .media .media-seg .livedot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: o2-pulse var(--dur-pulse) var(--ease-pulse) infinite; }
+  .media .vlabel {
+    position: absolute; top: var(--sp-3); right: var(--sp-3); z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+    font-family: var(--font-mono); font-size: var(--fs-1); color: var(--fg);
+    background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: var(--r-2);
+  }
+  .media .vlabel .live { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: o2-pulse var(--dur-pulse) var(--ease-pulse) infinite; }
+  .media .media-dim {
+    position: absolute; left: var(--sp-3); bottom: var(--sp-3); z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+    font-family: var(--font-mono); font-size: var(--fs-0); font-weight: var(--fw-semibold); color: var(--fg);
+    background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line-strong); border-radius: var(--r-2);
+    white-space: nowrap;
+  }
+  /* the large isometric render stands in for the 3D viewer until three.js lands in the web app */
+  .media .stage > .thumb { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; background-color: transparent; }
+  .media .orbit { position: absolute; top: calc(var(--sp-3) + 28px + var(--sp-2)); right: var(--sp-3); z-index: 3; display: flex; gap: var(--sp-1); }
+  .media .orbit .o2-iconbtn { width: 28px; height: 28px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: var(--r-2); }
+  /* sliced preview (Layers tab): layer lines masked to the part, the unprinted part cut away, the end-state line of a stopped print */
+  .media .layers-svg .line { fill: var(--on-swatch-light); fill-opacity: .42; }
+  .media .layers-svg .iso-shadow { fill: var(--iso-shadow); }
+  .media .layers-svg .cut { fill: var(--viewport-bg); fill-opacity: .93; }
+  .media .layers-svg .stop-line { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .media .layers-svg .stop-tag { fill: var(--danger); }
+  .media .layers-svg .stop-text { font-family: var(--font-mono); font-size: var(--fs-1); fill: var(--on-swatch); }
+  /* dimension callouts along the frame edges (3D view) */
+  .media .dims { position: absolute; inset: 0; z-index: 2; pointer-events: none; font-family: var(--font-mono); font-size: var(--fs-1); color: var(--fg-2); }
+  .media .dims span { position: absolute; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .media .dims b { font-weight: var(--fw-semibold); color: var(--fg-3); }
+  .media .dims i { display: block; background: var(--fg-3); opacity: .75; }
+  .media .dims .dx { left: 18%; right: 18%; bottom: var(--sp-3); flex-direction: column; gap: 6px; }
+  .media .dims .dx i { width: 100%; height: 1px; position: relative; }
+  .media .dims .dx i::before, .media .dims .dx i::after { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; background: inherit; }
+  .media .dims .dx i::before { left: 0; } .media .dims .dx i::after { right: 0; }
+  .media .dims .dz { right: var(--sp-3); top: 22%; bottom: 22%; flex-direction: row-reverse; gap: 8px; }
+  .media .dims .dz i { width: 1px; height: 100%; position: relative; }
+  .media .dims .dz i::before, .media .dims .dz i::after { content: ""; position: absolute; left: -4px; width: 9px; height: 1px; background: inherit; }
+  .media .dims .dz i::before { top: 0; } .media .dims .dz i::after { bottom: 0; }
+  .media .dims .dy { left: var(--sp-3); bottom: var(--sp-3); }
+  .media .dims .dy i { width: 24px; height: 1px; transform: rotate(-30deg); }
+  /* caption bar inside the frame (photos, camera, layers) */
+  .media .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: var(--sp-3);
+    min-height: 44px; padding: 6px var(--sp-3); background: color-mix(in srgb, var(--panel) 90%, transparent); border-top: 1px solid var(--line);
+    font-size: var(--fs-2); color: var(--fg);
+  }
+  .media .cap .n { flex: none; color: var(--fg-2); }
+  .media .cap .txt { flex: 1 1 auto; min-width: 0; font-weight: var(--fw-medium); }
+  .media .cap .meta { flex: none; display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-1); color: var(--fg-2); }
+  .media .cap .meta .mono { font-family: var(--font-mono); font-size: var(--fs-1); color: var(--fg-2); }
+  .media .cap .o2-iconbtn { flex: none; width: 28px; height: 28px; }
+  .media .cap.layers .txt { flex: 0 0 auto; }
+  .media .cap.layers .range { flex: 1 1 auto; min-width: 120px; }
+  .media .cap .mono { font-family: var(--font-mono); }
+  .media .cap .pill { height: 22px; font-size: var(--fs-0); }
+
+  /* version filmstrip / photo row: one strip, directly under the frame */
+  .filmstrip { flex: none; display: flex; gap: var(--sp-3); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
+  .film-tile {   /* four across the column, never cut off; more than four scrolls */
+    flex: none; width: clamp(104px, calc((100% - 3 * var(--sp-3)) / 4), 156px); display: flex; flex-direction: column; gap: 4px;
+    padding: 0; border: 0; background: transparent; color: var(--fg); text-align: left; border-radius: var(--r-2); cursor: pointer;
+  }
+  .film-tile .thumb { border-radius: var(--r-2); border: 2px solid var(--line); aspect-ratio: 4 / 3; }
+  .film-tile:hover .thumb { border-color: var(--line-strong); }
+  .film-tile[aria-current="true"] .thumb { border-color: var(--accent); box-shadow: 0 0 0 2px var(--focus); }
+  .film-tile .t { display: flex; align-items: center; gap: 6px; height: 20px; font-size: var(--fs-1); color: var(--fg-2); white-space: nowrap; overflow: hidden; }
+  .film-tile .t b { font-size: var(--fs-3); font-weight: var(--fw-semibold); color: var(--fg); }
+  .film-tile .t .ic { width: 14px; height: 14px; margin-left: auto; color: var(--fg-3); }
+  .film-tile .t .ic.ai { color: var(--ai); }
+  .film-tile .t .ic.design { color: var(--accent); }
+  .film-tile .lbl { height: 18px; font-size: var(--fs-1); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .film-tile.add .thumb {
+    display: grid; place-items: center; background: var(--panel-2); border: 2px dashed var(--line-strong); color: var(--fg-2);
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .film-tile.add .thumb .ic { position: static; width: 22px; height: 22px; stroke-width: 1.5; } /* shell's .thumb svg is absolute/inset 0: keep the icon centred */
+  .film-tile.add:hover .thumb, .film-tile.add.over .thumb { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .film-tile.add .t b { color: var(--fg-2); font-weight: var(--fw-medium); }
+  .film-tile .photo-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (min-width: 2000px) { .film-tile { width: clamp(104px, calc((100% - 4 * var(--sp-3)) / 5), 176px); } }
+
+  /* runs of this part (print mode): a strip of run cards under the frame */
+  .info-card.runs > header { flex-direction: row; align-items: center; justify-content: space-between; }
+  .runs { display: flex; gap: var(--sp-2); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; margin: 0 calc(-1 * var(--sp-1)); padding: 2px var(--sp-1) 4px; }
+  .run-card {
+    flex: none; width: clamp(128px, calc((100% - 3 * var(--sp-2) - 2 * var(--sp-1)) / 4), 176px); display: flex; flex-direction: column; gap: 3px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-2);
+    background: var(--panel); color: var(--fg); text-align: left; cursor: pointer; font-size: var(--fs-1);
+  }
+  .run-card:hover { border-color: var(--line-strong); background: var(--panel-2); }
+  .run-card[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--focus); }
+  .run-card .th { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-1); overflow: hidden; background: var(--viewport-bg); margin-bottom: 3px; }
+  .run-card .th > svg, .run-card .th .thumb { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .run-card .t { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; white-space: nowrap; color: var(--fg-2); }
+  .run-card .t b { font-size: var(--fs-2); font-weight: var(--fw-semibold); color: var(--fg); }
+  .run-card .o { display: flex; align-items: center; gap: 6px; color: var(--fg); white-space: nowrap; overflow: hidden; }
+  .run-card .t b .sub { color: var(--fg-3); font-family: var(--font-mono); font-size: var(--fs-0); font-weight: var(--fw-medium); }
+  .run-card .c { color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* isometric part render (web lib/iso.ts): face colours are data (SVG fill attributes); the ground shadow is a token */
+  .thumb .iso-shadow { fill: var(--iso-shadow); }
+  /* neutral isometric block <Thumb> draws when a part has no geometry: faces shade the --swatch colour */
+@layer components {
+  .thumb .iso .t { fill: var(--swatch); filter: brightness(1.18); }
+  .thumb .iso .l { fill: var(--swatch); }
+  .thumb .iso .r { fill: var(--swatch); filter: brightness(.78); }
+}
+
+/* interactive 3D model viewer (web components/ModelViewer.tsx): a three.js canvas that replaces its fallback picture once the model is loaded */
+@layer components {
+  .model-viewer { position: absolute; inset: 0; overflow: hidden; }
+  .model-viewer > .thumb { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; background-color: transparent; }
+  .model-viewer > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: none; }
+  .model-viewer > canvas:active { cursor: grabbing; }
+  .model-viewer .mv-loading {
+    position: absolute; left: 50%; bottom: var(--sp-3); z-index: 1; transform: translateX(-50%); padding: 2px var(--sp-2); pointer-events: none;
+    font-size: var(--fs-0); color: var(--fg-2); white-space: nowrap;
+    background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: var(--r-2);
+  }
+}

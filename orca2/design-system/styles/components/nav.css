@@ -1,0 +1,14 @@
+/* Orca v2 design system — nav.css
+   In-page tabs.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* tabs (in-page) */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+  .tabs button, .tabs a {
+    height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--fg-2); font-weight: var(--fw-medium); font-size: var(--fs-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+  }
+  .tabs button:hover, .tabs a:hover { color: var(--fg); }
+  .tabs [aria-selected="true"], .tabs [aria-current="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .tabs .count { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); background: var(--panel-2); padding: 1px 6px; border-radius: var(--r-pill); }
+}

@@ -1,0 +1,41 @@
+/* Orca v2 design system — inputs.css
+   Inputs, select, textarea, search, field, number+unit, switch, checkbox, range, progress.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* inputs */
+  .input, .select, .textarea {
+    height: 32px; padding: 0 10px; border-radius: var(--r-2); border: 1px solid var(--line-strong);
+    background: var(--panel); color: var(--fg); font-size: var(--fs-2); min-width: 0; width: 100%;
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--accent); }
+  .input::placeholder { color: var(--fg-3); }
+  .input.sm, .select.sm { height: 26px; font-size: var(--fs-1); padding: 0 8px; }
+  .textarea { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; line-height: var(--lh-relaxed); }
+  .select { appearance: none; -webkit-appearance: none; padding-right: 26px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--fg-3) 50%), linear-gradient(135deg, var(--fg-3) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .search { position: relative; display: flex; align-items: center; min-width: 0; }
+  .search .ic { position: absolute; left: 10px; color: var(--fg-3); pointer-events: none; }
+  .search .input { padding-left: 32px; }
+  .search kbd { position: absolute; right: 8px; font-size: var(--fs-0); color: var(--fg-3); border: 1px solid var(--line); border-radius: var(--r-1); padding: 1px 5px; background: var(--panel-2); }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: var(--fs-1); font-weight: var(--fw-semibold); color: var(--fg-2); }
+  .field .hint { font-size: var(--fs-1); color: var(--fg-3); }
+  .num-input { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--panel); height: 28px; overflow: hidden; }
+  .num-input input { width: 64px; border: 0; background: transparent; text-align: right; font-family: var(--font-mono); font-size: var(--fs-1); padding: 0 6px; height: 100%; }
+  .num-input input:focus { outline: none; }
+  .num-input .unit { padding: 0 8px; font-size: var(--fs-0); color: var(--fg-3); border-left: 1px solid var(--line); height: 100%; display: flex; align-items: center; background: var(--panel-2); }
+  .switch { position: relative; width: 34px; height: 20px; border-radius: var(--r-pill); background: var(--line-strong); border: 0; padding: 0; transition: background var(--dur-switch); flex: none; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--knob); transition: transform var(--dur-switch); box-shadow: var(--sh-knob); }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(14px); }
+  .checkbox { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-2); cursor: pointer; }
+  .checkbox input { width: 15px; height: 15px; accent-color: var(--accent); margin: 0; }
+  .range { width: 100%; accent-color: var(--accent); }
+
+  /* progress */
+  .progress { height: 6px; border-radius: var(--r-pill); background: var(--panel-2); overflow: hidden; }
+  .progress > i { display: block; width: var(--pct, 0%); height: 100%; background: var(--accent); border-radius: inherit; }
+  .progress.info > i { background: var(--info); }
+  .progress.warn > i { background: var(--warn); }
+}

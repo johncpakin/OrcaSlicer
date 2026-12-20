@@ -1,0 +1,12 @@
+# Orca v2 — generated artifacts
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+# generated tokens are committed: the mockups load design-system/dist/tokens.css directly (rebuild: npm run tokens)
+!design-system/dist/
+# Screenshot evidence from agent verification runs (regenerable; large)
+mockups/_shots/
+docs/ux/review-shots/
+web/_shots/

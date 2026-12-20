@@ -1,0 +1,194 @@
+/* Orca v2 design system — inspector.css
+   Slide-over inspector: scrim, panel, header row, two-column body with scroll cues. Motion (open 280 ms / close 180 ms / stagger 30 ms / crossfade) runs in JS from tokens.ts `durations` + `easings`.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  .insp-scrim {
+    position: absolute; inset: 0; z-index: var(--z-inspector-scrim);
+    background: color-mix(in srgb, var(--bg) 68%, transparent);
+  }
+  /* open/close motion is WAAPI in Inspector.tsx; keep the host from scrolling sideways while animating */
+  .o2-main:has(> .insp) { overflow: hidden; }
+
+  /* Default: Docked Live Side Rail (Lightroom / Finder style — Library/Journal stays live and clickable!) */
+  .insp {
+    --insp-pad: var(--sp-5); --insp-gap: var(--sp-4);
+    display: flex; flex-direction: column;
+    background: var(--panel); border-left: 1px solid var(--line-strong);
+    outline: 0;
+  }
+  .insp.docked {
+    position: relative; flex: 0 0 var(--insp-w, clamp(460px, 28vw, 520px)); width: var(--insp-w, clamp(460px, 28vw, 520px));
+    max-width: 72%; height: 100%; min-height: 0; z-index: var(--z-inspector);
+    container-type: inline-size; container-name: insp-rail;
+  }
+  .insp.docked.resizing { user-select: none; }
+  .insp-resize {
+    position: absolute; top: 0; bottom: 0; left: -5px; width: 10px; z-index: 3; cursor: col-resize;
+  }
+  .insp-resize::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px;
+    background: transparent; transition: background var(--dur-fast);
+  }
+  .insp-resize:hover::after, .insp.resizing .insp-resize::after { background: var(--accent); }
+  /* Expanded (⤢ or F): Centered Floating Split Sheet capped cleanly so 2K/4K never stretches into a void */
+  .insp.expanded {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92%, 1240px); height: min(90%, 840px); max-width: 100%; max-height: 100%;
+    z-index: var(--z-inspector);
+    border: 1px solid var(--line-strong); border-radius: var(--r-window);
+    box-shadow: var(--sh-window); overflow: hidden;
+  }
+  .insp.leaving, .insp-scrim.leaving { pointer-events: none; }
+
+  /* Highlight the currently inspected card/row in Library or Journal while docked */
+  [data-inspected="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  /* header row */
+  .insp-head {
+    flex: none; display: flex; align-items: center; gap: var(--sp-3);
+    min-height: 64px; padding: var(--sp-3) var(--sp-5);
+    background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  /* docked: the name and its file line on the left with Expand and Close in the top-right corner, where a panel's
+     close button is looked for; what acts on the part or print has the row below to itself */
+  .insp.docked .insp-head {
+    flex-wrap: wrap; align-items: flex-start; row-gap: var(--sp-4); column-gap: var(--sp-2);
+    padding: var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-5); min-height: 0;
+  }
+  .insp.docked .insp-head .ttl { flex: 1 1 0; gap: var(--sp-2); padding-top: 3px; }
+  .insp.docked .insp-head .win { order: 1; margin: 0; padding: 0; border: 0; }
+  .insp.docked .insp-head .acts { order: 2; flex: 1 1 100%; margin-left: 0; justify-content: flex-start; padding-right: var(--sp-2); }
+  .insp.docked .insp-head .back { margin-top: 1px; }
+  /* nothing but the "more" menu to offer (a print that is still running): it joins the corner, no row of its own */
+  .insp.docked .insp-head .acts:has(> :only-child) { order: 1; flex: none; padding-right: 0; }
+  .insp-head .back { flex: none; margin-left: calc(-1 * var(--sp-2)); }
+  .insp-head .ttl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .insp-head .line { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+  .insp-head h1 { font-size: var(--fs-5); font-weight: var(--fw-bold); line-height: var(--lh-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; letter-spacing: var(--ls-display); }
+  .insp.docked .insp-head h1 { font-size: var(--fs-5); }
+  .insp-head .vpill { flex: none; font-family: var(--font-mono); font-size: var(--fs-0); font-weight: var(--fw-semibold); color: var(--fg-2); white-space: nowrap; }
+  .insp-head .insp-status { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-1); font-weight: var(--fw-semibold); white-space: nowrap; color: var(--fg-2); }
+  .insp-head .insp-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fg-3); flex: none; }
+  .insp-head .insp-status.ok { color: var(--ok-fg); }
+  .insp-head .insp-status.ok .dot { background: var(--ok); }
+  .insp-head .insp-status.accent { color: var(--accent-soft-fg); }
+  .insp-head .insp-status.accent .dot { background: var(--accent); }
+  .insp-head .insp-status.warn { color: var(--warn-fg); }
+  .insp-head .insp-status.warn .dot { background: var(--warn); }
+  .insp-head .insp-status.fail { color: var(--danger-fg); }
+  .insp-head .insp-status.fail .dot { background: var(--danger); }
+  .insp-head .insp-status.printing { color: var(--info-fg); }
+  .insp-head .insp-status.printing .dot { background: var(--info); animation: o2-pulse var(--dur-pulse) var(--ease-pulse) infinite; }
+  .insp-head .srcchip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: var(--r-pill); font-size: var(--fs-1); font-weight: var(--fw-semibold); white-space: nowrap; background: var(--muted-soft); color: var(--muted-fg); }
+  .insp-head .srcchip .ic { width: 13px; height: 13px; }
+  .insp-head .srcchip.design { background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .insp-head .srcchip.ai { background: var(--ai-soft); color: var(--ai-fg); }
+  .insp-head .line .pill.lg { flex: none; height: 24px; font-size: var(--fs-0); }
+  .insp-head .sub { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-1); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: var(--lh-box-20); }
+  .insp-head .sub .sep { color: var(--fg-3); }
+  /* when the line does not fit, the file name gives way (it usually repeats the title); the size after it stays */
+  .insp-head .sub > * { flex: none; }
+  .insp-head .sub > .mono:not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .insp-head .sub .mono { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-2); }
+  .insp-head .sub .o2-iconbtn { width: 24px; height: 24px; }
+  .insp-head .sub .o2-iconbtn[disabled] { opacity: .35; pointer-events: none; }
+  .insp-head .tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); min-width: 0; }
+  .insp-head .tags .chip { height: 24px; font-size: var(--fs-1); color: var(--fg); }
+  .insp-head .tags .chip.add { color: var(--fg-2); border-style: dashed; }
+  .insp-head .tags .sep { width: 1px; height: 16px; background: var(--line-strong); margin: 0 var(--sp-1); }
+  .insp-head .acts { order: 2; flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
+  .insp-head .win { order: 3; flex: none; display: flex; align-items: center; gap: 2px; margin-left: var(--sp-1); padding-left: var(--sp-2); border-left: 1px solid var(--line); }
+  .insp-head .win .o2-iconbtn { width: 32px; height: 32px; }
+  .insp-head .acts .sep { width: 1px; height: 22px; background: var(--line); margin: 0 var(--sp-1); }
+
+  /* body — Expanded: 2-column Split Sheet with locked 440px right spec rail; Docked: unified single scroll rail */
+  .insp-body {
+    flex: 1 1 auto; min-height: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) 440px; column-gap: 0;
+    padding: 0;
+  }
+  .insp-left, .insp-right { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+  .insp-left { background: var(--surface); border-right: 1px solid var(--line); }
+  .insp-right { background: var(--panel); }
+  .insp-left .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); scrollbar-width: thin; }
+  .insp-right .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 0; padding: var(--sp-4) var(--sp-6) var(--sp-5); scrollbar-width: thin; }
+  .insp-left::after, .insp-right::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32px; pointer-events: none; opacity: 0; transition: opacity var(--dur-switch);
+    background: linear-gradient(to bottom, transparent, var(--surface));
+  }
+  .insp-right::after { background: linear-gradient(to bottom, transparent, var(--panel)); }
+  .insp-left[data-more]::after, .insp-right[data-more]::after { opacity: 1; }
+
+  /* Docked single-column rail: smooth unified scroll, zero dead space on 2K/4K */
+  .insp.docked .insp-body {
+    display: flex; flex-direction: column;
+    overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-gutter: stable;
+    background: var(--panel); padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .insp.docked .insp-left,
+  .insp.docked .insp-right,
+  .insp.docked .insp-left .scroll,
+  .insp.docked .insp-right .scroll { display: contents; }
+  .insp.docked .insp-left::after, .insp.docked .insp-right::after { display: none; }
+  .insp.docked .media { order: 1; margin-bottom: var(--sp-3); }
+  .insp.docked .ver-bar { order: 2; padding-bottom: var(--sp-3); margin-bottom: var(--sp-3); }
+  .insp.docked .filmstrip { order: 2; margin-bottom: var(--sp-3); }
+  .insp.docked .sheet-sec { order: 3; }
+  .insp.docked .sheet-sec:first-child { padding-top: var(--sp-1); }
+  .insp.docked .left-sec.dock-after { order: 4; padding: var(--sp-4) 0; border-bottom: 1px solid var(--line); }
+  .insp.docked .sheet-sec.dock-last { order: 5; border-bottom: 0; padding-bottom: 0; }
+  .insp.docked .run-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Roomy dragged rail (>= 580px): proportionally scale text, spacing & rhythm up so it feels lush, not sparse */
+  @container insp-rail (min-width: 580px) {
+    .insp.docked .insp-head { padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5); }
+    .insp.docked .insp-head h1 { font-size: var(--fs-5); }
+    .insp.docked .insp-head .sub { font-size: var(--fs-2); }
+    .insp.docked .insp-body { padding: var(--sp-5) var(--sp-5) var(--sp-6); }
+    .insp.docked .sheet-title { font-size: var(--fs-3); }
+    .insp.docked .sheet-sub, .insp.docked .sheet-prose, .insp.docked .sheet-link { font-size: var(--fs-2); }
+    .insp.docked .metric .k { font-size: var(--fs-1); }
+    .insp.docked .metric .v { font-size: var(--fs-3); }
+    .insp.docked .fil-row { font-size: var(--fs-3); padding: var(--sp-3) 0; }
+    .insp.docked .fil-row .right { font-size: var(--fs-2); }
+    .insp.docked .run-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* Wide single-column rail (>= 700px): keep 1 unified column, put header on 1 row, step up legibility */
+  @container insp-rail (min-width: 700px) {
+    .insp.docked .insp-head { flex-wrap: nowrap; padding: var(--sp-4) var(--sp-6); }
+    .insp.docked .insp-head .ttl { flex: 1 1 auto; }
+    .insp.docked .insp-head .acts { flex: none; margin-left: auto; }
+    .insp.docked .insp-head .acts .sep { margin-left: var(--sp-1); }
+    .insp.docked .insp-body { padding: var(--sp-5) var(--sp-6) var(--sp-8); }
+    .insp.docked .sheet-sec { padding: var(--sp-5) 0; }
+    .insp.docked .metric .v { font-size: var(--fs-4); }
+  }
+
+  /* ------------------------------------------------------------------ cards: one style everywhere */
+  .info-card {
+    flex: none; display: flex; flex-direction: column; gap: var(--sp-3);
+    padding: var(--sp-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3);
+  }
+  .info-card > header { display: flex; flex-direction: column; gap: var(--sp-1); }
+  .info-card > header h3 {
+    display: flex; align-items: center; gap: var(--sp-2); min-height: 20px;
+    font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-mid); text-transform: uppercase; color: var(--fg-2);
+  }
+  .info-card > header h3 .count { font-family: var(--font-mono); font-weight: var(--fw-medium); letter-spacing: 0; text-transform: none; color: var(--fg-3); }
+  .info-card > header h3 .extra { margin-left: auto; }
+  .info-card > header .from { font-size: var(--fs-2); color: var(--fg-2); line-height: var(--lh-relaxed); max-width: 76ch; }
+  .info-card.hero { border-color: var(--line-strong); }
+  .info-card.hero > header h3 { font-family: var(--font-display); font-size: var(--fs-5); font-weight: var(--fw-semibold); letter-spacing: 0; text-transform: none; color: var(--fg); line-height: var(--lh-display); }
+  .info-card .sub { font-size: var(--fs-1); color: var(--fg-2); }
+  .info-card .mono { font-family: var(--font-mono); font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
+  .info-card p.none { font-size: var(--fs-3); color: var(--fg-2); }
+}
+
+@layer components {
+  /* a print's timelapse video (Journal → print inspector), streamed from the printer on Play */
+  .insp video.o2-timelapse { display: block; width: 100%; margin-top: 6px; border-radius: var(--r-1); background: var(--viewport-bg); }
+}

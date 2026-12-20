@@ -1,0 +1,45 @@
+/* Orca v2 design system — buttons.css
+   Buttons (.btn + primary/ghost/danger/ai, sm/lg/icon), button groups, segmented control (.seg).
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 32px; padding: 0 12px; border-radius: var(--r-2);
+    border: 1px solid var(--line-strong); background: var(--panel); color: var(--fg);
+    font-weight: var(--fw-medium); font-size: var(--fs-2); white-space: nowrap; text-decoration: none;
+    transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .btn:hover { background: var(--panel-2); text-decoration: none; }
+  .btn:active { transform: translateY(.5px); }
+  .btn .ic { width: 15px; height: 15px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--fg-2); }
+  .btn.ghost:hover { background: var(--panel-2); color: var(--fg); }
+  .btn.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+  .btn.danger:hover { background: var(--danger-soft); }
+  .btn.ai { background: var(--ai-soft); border-color: transparent; color: var(--ai-fg); }
+  .btn.ai:hover { filter: brightness(1.05); }
+  .btn.sm { height: 26px; padding: 0 9px; font-size: var(--fs-1); border-radius: var(--r-1); }
+  .btn.lg { height: 38px; padding: 0 16px; font-size: var(--fs-3); }
+  .btn.icon { width: 32px; padding: 0; }
+  .btn.icon.sm { width: 26px; }
+  .btn[disabled], .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+  .btn-group { display: inline-flex; }
+  .btn-group .btn { border-radius: 0; margin-left: -1px; }
+  .btn-group .btn:first-child { border-radius: var(--r-2) 0 0 var(--r-2); margin-left: 0; }
+  .btn-group .btn:last-child { border-radius: 0 var(--r-2) var(--r-2) 0; }
+  .btn-group .btn[aria-pressed="true"] { background: var(--panel-2); color: var(--fg); box-shadow: var(--sh-inset); }
+  .btn-group .btn.split-caret { width: 26px; padding: 0; }
+  .btn-group .btn.primary.split-caret { border-left-color: var(--swatch-edge); }
+
+  /* segmented control (view toggles, filter tabs) */
+  .seg { display: inline-flex; padding: 2px; background: var(--panel-2); border-radius: var(--r-2); gap: 2px; }
+  .seg button, .seg a {
+    height: 26px; padding: 0 10px; border: 0; border-radius: var(--r-1); background: transparent; color: var(--fg-2);
+    font-size: var(--fs-1); font-weight: var(--fw-medium); display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .seg [aria-pressed="true"], .seg [aria-current="true"] { background: var(--panel); color: var(--fg); box-shadow: var(--sh-1); }
+  .seg .ic { width: 14px; height: 14px; }
+}

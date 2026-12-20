@@ -1,0 +1,14 @@
+/* Orca v2 design system — studio.css
+   Studio chat bubbles and tool-call rows.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* chat bubbles (Studio) */
+  .msg { display: flex; gap: 10px; max-width: 72ch; }
+  .msg .avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--panel-2); color: var(--fg-2); font-size: var(--fs-0); font-weight: var(--fw-bold); }
+  .msg.claude .avatar { background: var(--ai-soft); color: var(--ai-fg); }
+  .msg .bubble { padding: 10px 12px; border-radius: var(--r-3); background: var(--panel-2); font-size: var(--fs-2); line-height: var(--lh-body); min-width: 0; }
+  .msg.user { margin-left: auto; flex-direction: row-reverse; }
+  .msg.user .bubble { background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .toolcall { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r-2); border: 1px dashed var(--line-strong); font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-2); }
+  .toolcall .ic { color: var(--ai); }
+}

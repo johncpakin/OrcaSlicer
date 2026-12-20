@@ -1,0 +1,101 @@
+/* Orca v2 design system — layout.css
+   Window bodies: page, split + sidebar nav, panes (head/body/foot), browse header, detail header, fact strip, rail strip, viewport actions.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* layout helpers for pages */
+  .page { padding: var(--sp-6) var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-6); }
+  .page-head { display: flex; align-items: flex-end; gap: var(--sp-4); }
+  .page-head h1 { font-size: var(--fs-7); font-weight: var(--fw-semibold); }
+  .page-head .sub { color: var(--fg-2); font-size: var(--fs-3); }
+  /* min-width 0: beside a docked inspector the split must shrink, however wide its content (a long recent rail) is */
+  .split { display: flex; min-height: 0; min-width: 0; flex: 1 1 auto; }
+  .sidebar {
+    width: 240px; flex: none; border-right: 1px solid var(--line); background: var(--panel);
+    display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-5) var(--sp-3); overflow: auto;
+  }
+  .sidebar .eyebrow { padding: 0 var(--sp-2); margin-bottom: 6px; }
+  .navlist { display: flex; flex-direction: column; gap: 1px; }
+  .navitem {
+    display: flex; align-items: center; gap: 9px; padding: 6px var(--sp-2); border-radius: var(--r-2);
+    color: var(--fg-2); font-weight: var(--fw-medium); font-size: var(--fs-2); border: 0; background: transparent; text-align: left; width: 100%;
+  }
+  .navitem .ic { color: var(--fg-3); }
+  .navitem:hover { background: var(--panel-2); color: var(--fg); }
+  .navitem[aria-current="true"] { background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .navitem[aria-current="true"] .ic { color: var(--accent-soft-fg); }
+  .navitem .count { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); }
+  .content { flex: 1 1 auto; min-width: 0; overflow: auto; }
+  .toolbar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+  .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 var(--sp-1); }
+
+  /* window bodies and panes
+     .panes  row of columns that fills .o2-main;  .pane  one column with its own scroller:
+     .pane-head (stays) + .pane-body (scrolls) + optional .pane-foot (stays; pane-local commit only).
+     Fixed width: .pane.fixed with style="--w:300px". The centre column is .pane.grow. */
+  .win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; min-width: 0; }
+  .panes { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; }
+  .pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-left: 1px solid var(--line); background: var(--surface); }
+  .pane:first-child { border-left: 0; }
+  .pane.fixed { flex: none; width: var(--w, 300px); }
+  .pane.grow { flex: 1 1 auto; }
+  .pane.raised { background: var(--panel); }
+  .pane-head { flex: none; display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; padding: 6px var(--sp-4); border-bottom: 1px solid var(--line); min-width: 0; }
+  .pane-head h3 { font-size: var(--fs-3); font-weight: var(--fw-semibold); }
+  .pane-head .count { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); }
+  .pane-head .actions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-1); }
+  .pane-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .pane-body.pad { padding: var(--sp-4); }
+  .pane-foot { flex: none; display: flex; align-items: center; gap: var(--sp-2); padding: 8px var(--sp-4); border-top: 1px solid var(--line); background: var(--panel-2); }
+  .sidebar.pane { padding: 0; gap: 0; }   /* a sidebar that follows the pane contract */
+
+  /* browse header (56 px)
+     <header class="win-head"><h1>All parts</h1><span class="count">24</span><span class="sub">…</span>
+       <div class="actions">[1 primary][1 secondary][… menu]</div></header> */
+  .win-head { flex: none; height: var(--h-win-head); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); background: var(--surface); min-width: 0; }
+  .win-head h1 { font-size: var(--fs-6); white-space: nowrap; }
+  .win-head .count { font-family: var(--font-mono); font-size: var(--fs-1); color: var(--fg-3); }
+  .win-head .sub { color: var(--fg-2); font-size: var(--fs-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .win-head .actions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); flex: none; }
+  /* optional one-row strip between a browse header and its list, ≤ 96 px */
+  .win-strip { flex: none; max-height: var(--h-strip); display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-5); border-bottom: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  /* 88 px horizontal rail of part chips (Library "Recent") */
+  .rail-strip { flex: none; height: var(--h-rail); display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; min-width: 0; scrollbar-width: thin; }
+  .rail-strip > .eyebrow { flex: none; margin-right: var(--sp-1); }
+  .rail-chip { flex: none; display: flex; align-items: center; gap: 10px; height: 64px; max-width: 250px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--panel); color: inherit; text-align: left; cursor: pointer; text-decoration: none; }
+  .rail-chip:hover { border-color: var(--line-strong); box-shadow: var(--sh-2); text-decoration: none; }
+  .rail-chip .thumb { width: 52px; aspect-ratio: 1; border-radius: var(--r-2); flex: none; }
+  .rail-chip .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .rail-chip .t b { font-weight: var(--fw-semibold); font-size: var(--fs-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rail-chip .t span { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); white-space: nowrap; }
+
+  /* detail header (72 px) + fact strip (64 px)
+     <header class="detail-head">
+       <div class="dh-main"><nav class="crumbs"><a>Library</a>›<a>Workshop</a>›<span>Part</span></nav>
+         <div class="dh-title"><h1>25 mm pipe wall bracket</h1> identity chips…</div></div>
+       <div class="dh-actions">[1 primary][≤ 2 secondary][…]</div></header>
+     <div class="factstrip"><div class="fact"><span class="k">Size</span><span class="v">46 × 26 × 34 mm</span></div>…</div> */
+  .detail-head { flex: none; height: var(--h-detail-head); display: flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-5); border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
+  .dh-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .dh-title { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+  .dh-title h1 { font-size: var(--fs-5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
+  .dh-title .thumb { width: 36px; aspect-ratio: 1; border-radius: var(--r-1); flex: none; }
+  .dh-actions { flex: none; display: flex; align-items: center; gap: var(--sp-2); }
+  .crumbs { display: flex; align-items: center; gap: 4px; font-size: var(--fs-1); color: var(--fg-3); min-width: 0; white-space: nowrap; }
+  .crumbs a { color: var(--fg-2); }
+  .crumbs .ic { width: 12px; height: 12px; }
+  .crumbs > :last-child { color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; }
+  .factstrip { flex: none; height: var(--h-factstrip); display: flex; align-items: stretch; background: var(--panel); border-bottom: 1px solid var(--line); overflow: hidden; min-width: 0; }
+  .fact { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 var(--sp-4); border-left: 1px solid var(--line); }
+  .fact:first-child { border-left: 0; }
+  .fact.grow { flex: 1 1 auto; }
+  .fact .k { font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--fg-2); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .fact .v { font-size: var(--fs-3); font-weight: var(--fw-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .fact .v.mono, .fact .v .mono { font-family: var(--font-mono); font-size: var(--fs-2); }
+  .fact .sub { font-size: var(--fs-0); color: var(--fg-3); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fact .delta { font-family: var(--font-mono); font-size: var(--fs-1); }
+  .delta.warn { color: var(--warn); } .delta.ok { color: var(--ok); } .delta.bad { color: var(--danger); }
+  .fact .btn.sm { height: 24px; }
+
+  /* work windows: primary action top-right of the viewport row */
+  .viewport-actions { position: absolute; top: var(--sp-3); right: var(--sp-3); z-index: var(--z-viewport-actions); display: flex; align-items: center; gap: var(--sp-2); }
+}

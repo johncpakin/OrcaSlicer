@@ -1,0 +1,80 @@
+/* Orca v2 design system — chips.css
+   Filter chips, tags, outcome/state pills, version-kind labels, provenance chips (.src), setting origin chips, legend.
+   Tokens only (design-system/tokens/tokens.json); lint: npm run lint:css. */
+@layer components {
+  /* chips & pills */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+    border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--panel);
+    font-size: var(--fs-1); font-weight: var(--fw-medium); color: var(--fg-2); white-space: nowrap; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--line-strong); color: var(--fg); }
+  .chip[aria-pressed="true"], .chip.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-soft-fg); }
+  .chip .ic { width: 13px; height: 13px; }
+  .chip .x { margin-left: 2px; margin-right: -4px; opacity: .6; }
+  .chip .x:hover { opacity: 1; }
+  .chip button.x { border: 0; background: transparent; padding: 0; display: inline-flex; color: inherit; }
+  .tag {
+    display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--r-1);
+    background: var(--panel-2); color: var(--fg-2); font-size: var(--fs-0); font-weight: var(--fw-medium); letter-spacing: var(--ls-tag); white-space: nowrap;
+  }
+  .tag.mono { font-family: var(--font-mono); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: var(--r-pill);
+    font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-chip); white-space: nowrap;
+    background: var(--muted-soft); color: var(--muted-fg);
+  }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+  .pill.bare::before { display: none; }
+  .pill.pass { background: var(--ok-soft); color: var(--ok-fg); }
+  .pill.fail { background: var(--danger-soft); color: var(--danger-fg); }
+  .pill.partial { background: var(--warn-soft); color: var(--warn-fg); }
+  .pill.cancelled { background: var(--muted-soft); color: var(--muted-fg); }
+  .pill.pending { background: var(--panel-2); color: var(--fg-2); border: 1px dashed var(--line-strong); }
+  .pill.printing { background: var(--info-soft); color: var(--info-fg); }
+  .pill.printing::before { animation: o2-pulse var(--dur-pulse) var(--ease-pulse) infinite; }
+  .pill.idle { background: var(--ok-soft); color: var(--ok-fg); }
+  .pill.offline { background: var(--muted-soft); color: var(--muted-fg); }
+  .pill.error { background: var(--danger-soft); color: var(--danger-fg); }
+  .pill.ai { background: var(--ai-soft); color: var(--ai-fg); }
+  .pill.accent { background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .pill.lg { height: 24px; padding: 0 10px; font-size: var(--fs-1); }
+  @keyframes o2-pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+  @media (prefers-reduced-motion: reduce) { .pill.printing::before { animation: none; } }
+
+  /* version kind badges */
+  .kind { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-tight); text-transform: uppercase; }
+  .kind.imported { color: var(--fg-2); }
+  .kind.design { color: var(--accent); }
+  .kind.ai_generated { color: var(--ai); }
+  .kind.edited { color: var(--info); }
+
+  /* provenance chips (§2.4)
+     Orca2.srcChip(kind[, label, title]) → <span class="src KIND">.
+     kinds: auto (Automatic: slicer/journal) · printer · you · guide (Orca guide text) · rule · ai (Claude) · file */
+  .src { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--r-pill); font-family: var(--font-ui); font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-chip); line-height: var(--lh-none); white-space: nowrap; vertical-align: middle; background: var(--muted-soft); color: var(--muted-fg); cursor: help; flex: none; }
+  .src .ic { width: 11px; height: 11px; }
+  .src.printer { background: var(--info-soft); color: var(--info-fg); }
+  .src.you { background: var(--accent-soft); color: var(--accent-soft-fg); }
+  .src.guide { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--fg-2); }
+  .src.rule { background: transparent; box-shadow: inset 0 0 0 1px var(--fg-3); color: var(--fg-2); border-radius: var(--r-1); }
+  .src.ai { background: var(--ai-soft); color: var(--ai-fg); }
+  .src.file { background: var(--panel-2); color: var(--fg-3); }
+  /* setting value origin (System › User › Project › Object): Orca2.originChip(level) */
+  .origin { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: var(--r-1); font-family: var(--font-mono); font-size: var(--fs-0); font-weight: var(--fw-medium); letter-spacing: var(--ls-chip); white-space: nowrap; color: var(--fg-3); box-shadow: inset 0 0 0 1px var(--line); }
+  .origin.user { color: var(--accent-soft-fg); background: var(--accent-soft); box-shadow: none; }
+  .origin.project { color: var(--info-fg); background: var(--info-soft); box-shadow: none; }
+  .origin.object { color: var(--warn-fg); background: var(--warn-soft); box-shadow: none; }
+  /* the shared "How this works" legend: Orca2.srcLegendHTML(kinds) */
+  .src-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .src-legend li { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: baseline; font-size: var(--fs-1); color: var(--fg-2); line-height: var(--lh-snug); }
+  .src-legend li .src { justify-self: start; }
+
+  /* "Sample data" marker in a screen header: the designed dataset stands in while orca2d has no parts or prints */
+  .sample-badge {
+    display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; flex: none;
+    border-radius: var(--r-pill); background: var(--warn-soft); color: var(--warn-fg);
+    font-size: var(--fs-0); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label-tight); text-transform: uppercase; white-space: nowrap;
+  }
+  .sample-badge .ic { width: 12px; height: 12px; }
+}
