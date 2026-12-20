@@ -1,0 +1,36 @@
+{
+  "name": "@orca2/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run tokens && tsc -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p .",
+    "lint": "eslint . && npm run lint:css",
+    "lint:css": "stylelint \"src/**/*.css\" --config ../stylelint.config.mjs --allow-empty-input",
+    "tokens": "node ../design-system/scripts/build-tokens.mjs",
+    "predev": "npm run tokens"
+  },
+  "dependencies": {
+    "@orca2/design-system": "0.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "globals": "15.15.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "6.4.5"
+  }
+}

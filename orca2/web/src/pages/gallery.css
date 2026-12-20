@@ -1,0 +1,33 @@
+/* /design gallery layout only (page scaffolding, not a component). Tokens only, same lint rules. */
+.gallery { min-height: 100%; background: var(--bg); color: var(--fg); padding: var(--sp-6) var(--sp-8) var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-6); }
+.gallery > header { display: flex; align-items: flex-end; gap: var(--sp-4); }
+.gallery > header h1 { font-size: var(--fs-7); }
+.gallery > header .sub { color: var(--fg-2); font-size: var(--fs-3); }
+.gallery-shell { height: 560px; border-radius: var(--r-window); }
+.gallery-shell .o2-stage { padding: 0; }
+.gallery-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); align-items: start; }
+.gallery-theme { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r-3); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-5); min-width: 0; }
+.gallery-theme > h2 { display: flex; align-items: center; gap: var(--sp-2); }
+.gallery-sec { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.gallery-sec > .eyebrow code { color: var(--fg-3); text-transform: none; letter-spacing: 0; margin-left: var(--sp-2); }
+.gallery-static-dialog { position: relative; display: flex; justify-content: flex-start; }
+.gallery-static-dialog .dialog { animation: none; width: 100%; }
+.gallery-static-menu { position: relative; display: flex; gap: var(--sp-4); align-items: flex-start; }
+.gallery-static-menu .menu { position: static; }
+.gallery-static-menu .toast { animation: none; }
+.gallery-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: var(--sp-2); color: var(--fg-2); }
+.gallery-icons span { display: grid; place-items: center; height: 36px; border-radius: var(--r-2); background: var(--panel); border: 1px solid var(--line); }
+.gallery-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--sp-2); }
+.gallery-swatches > div { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-1); }
+.gallery-swatches i { width: 28px; height: 28px; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--sw); flex: none; }
+.gallery-swatches code { color: var(--fg-2); font-size: var(--fs-0); }
+.gallery-type { display: flex; flex-direction: column; gap: var(--sp-1); }
+.gallery-type .fs-0 { font-size: var(--fs-0); } .gallery-type .fs-1 { font-size: var(--fs-1); } .gallery-type .fs-2 { font-size: var(--fs-2); }
+.gallery-type .fs-3 { font-size: var(--fs-3); } .gallery-type .fs-4 { font-size: var(--fs-4); } .gallery-type .fs-5 { font-size: var(--fs-5); font-family: var(--font-display); }
+.gallery-type .fs-6 { font-size: var(--fs-6); font-family: var(--font-display); } .gallery-type .fs-7 { font-size: var(--fs-7); font-family: var(--font-display); }
+.gallery-lib { padding: var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
+.gallery-device-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); align-items: start; container-type: inline-size; }
+.gallery-device-tools.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery-device-pane { height: 560px; border: 1px solid var(--line); border-radius: var(--r-3); overflow: hidden; background: var(--surface); }
+.gallery-device-pane.short { height: 240px; }
+.gallery-device-chart { height: 200px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); }
