@@ -1,4 +1,4 @@
-# Library, Device and Journal for Snapmaker Orca
+# Snapmaker Orca "Studio"
 
 The slicer handles the middle of a print. This update adds the before and the after.
 
@@ -124,8 +124,9 @@ Every screen has both themes. The pictures on this page follow your GitHub theme
   comes back when you turn the setting off.
 - **Tested on** macOS (Apple Silicon) with a Snapmaker U1. Windows and Linux have not been tested.
 
-This is a derivative of [Snapmaker Orca](https://github.com/Snapmaker/OrcaSlicer) and is licensed under
-AGPL-3.0, the same as Snapmaker Orca.
+This is a community project, not an official Snapmaker release. It is a derivative of
+[Snapmaker Orca](https://github.com/Snapmaker/OrcaSlicer) and is licensed under AGPL-3.0, the same as
+Snapmaker Orca.
 
 ---
 
