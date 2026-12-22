@@ -5,6 +5,7 @@ import { PartThumb } from '../../components/Thumb';
 import { fmt, type Model } from '../../data/model';
 import type { Collection, Part } from '../../data/types';
 import { cx } from '../../lib/cx';
+import { fmtBytes } from '../inspector/facts';
 import { latest, pendingEntry, snippet, type Match } from './logic';
 
 export interface CardActions {
@@ -49,13 +50,17 @@ export function FolderCard({ f, a }: { f: FolderInfo; a: FolderActions }) {
   const drop = useFolderDrop(f, a);
   return (
     <a className={cx('card hover folder-card', drop.over && 'drop-over')} href={`#folder/${f.c.id}`} title={f.c.name} onClick={(e) => { e.preventDefault(); a.open(f.c.id); }} {...drop.props}>
-      <div className={cx('folder-preview', `n${Math.min(f.preview.length, 4)}`)}>
-        {f.preview.length ? f.preview.slice(0, 4).map((p) => <PartThumb key={p.id} part={p} shape="sq" lazy />) : <Icon name="folder" />}
-      </div>
+      <span className="folder-ico"><Icon name="folder" /></span>
       <div className="body">
-        <div className="name"><Icon name="folder" size="sm" /><span>{f.c.name}</span></div>
+        <div className="name"><span>{f.c.name}</span></div>
         <div className="meta"><span>{holds(f)}</span></div>
       </div>
+      {f.preview.length > 0 && (
+        <div className={cx('folder-preview', `n${Math.min(f.preview.length, 5)}`)}>
+          {f.preview.slice(0, 5).map((p) => <PartThumb key={p.id} part={p} shape="sq" lazy />)}
+        </div>
+      )}
+      <Icon name="chevronRight" size="sm" />
     </a>
   );
 }
@@ -90,6 +95,15 @@ function StatePill({ a, p }: { a: CardActions; p: Part }) {
   const cls = m.outcomeClass(last);
   const mark = ({ pass: '✓', fail: 'last failed', partial: 'partial', cancelled: 'cancelled', error: 'error' } as Record<string, string>)[cls] ?? '';
   return <span className={cx('pill', cls)} title={`Last print ${m.outcomeLabel(last)} · ${fmt.date(last.createdAt)}`}>Printed ×{prints.length}{mark ? ` · ${mark}` : ''}</span>;
+}
+
+/** What the last print of this part was, in words, for the card's second line. Nothing for a part never printed or one
+    printing now: its pill already says so. */
+function lastPrintText(a: CardActions, p: Part): string | null {
+  const m = a.model, last = m.printsForPart(p.id)[0];
+  if (!last || last.state === 'printing') return null;
+  const pend = pendingEntry(m, p);
+  return pend ? `Finished ${fmt.ago(pend.finishedAt)}` : `Last print: ${m.outcomeLabel(last)} · ${fmt.date(last.createdAt)}`;
 }
 
 function Actions({ a, p }: { a: CardActions; p: Part }) {
@@ -131,6 +145,10 @@ const showsMatch = (mt?: Match) => !!mt && mt.field !== 'name' && mt.field !== '
 
 export function PartCard({ a, p, match, q }: { a: CardActions; p: Part; match?: Match; q: string }) {
   const v = latest(p), sel = a.selected.has(p.id);
+  const kind = v && v.kind !== 'imported' ? v.kind : null;
+  // the second line: what the file is, and what the last print of it was. No placeholder when a fact is unknown.
+  const facts = [p.formats.map((f) => f.toUpperCase()).join(' '), v?.fileSize ? fmtBytes(v.fileSize) : null].filter(Boolean).join(' · ');
+  const last = lastPrintText(a, p);
   return (
     <a className={cx('card hover part-card', sel && 'selected')} href={`#part/${p.id}`} draggable onDragStart={(e) => a.dragStart(e, p)}
       onClick={act((e) => { if (!a.select(e, p)) a.open(p.id); })} onContextMenu={ctx(a, p)}>
@@ -138,21 +156,23 @@ export function PartCard({ a, p, match, q }: { a: CardActions; p: Part; match?: 
         <div className="corner"><StatePill a={a} p={p} /></div>
         <div className="corner tr"><Star a={a} p={p} /><SelDot a={a} p={p} /></div>
         <div className="corner br on-hover"><Actions a={a} p={p} /></div>
+        {(kind || p.tags.length > 0) && (
+          <div className="corner bl">
+            {kind && <KindLabel kind={kind} />}
+            {p.tags.slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}
+          </div>
+        )}
       </PartThumb>
       <div className="body">
         <div className="name">
           <span>{p.name}</span>
-          {v && <span className="vcount" title={`${p.versions.length} version${p.versions.length > 1 ? 's' : ''}`}>v{v.no}</span>}
+          {v && v.no > 1 && <span className="vcount" title={`${p.versions.length} versions`}>v{v.no}</span>}
         </div>
-        <div className="meta"><span>{fmt.dims(p.dims)}</span><span>·</span><span>{p.formats.map((f) => f.toUpperCase()).join(' ')}</span></div>
-        {showsMatch(match) ? (
-          <div className="match"><span className="k">{match!.field}</span><Snip mt={match!} q={q} /></div>
-        ) : (
-          <div className="tags">
-            {v && v.kind !== 'imported' && <KindLabel kind={v.kind} />}
-            {p.tags.slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}
-          </div>
-        )}
+        <div className="meta">
+          <span className="facts">{facts}</span>
+          {last && <span className="last">{last}</span>}
+        </div>
+        {showsMatch(match) && <div className="match"><span className="k">{match!.field}</span><Snip mt={match!} q={q} /></div>}
       </div>
     </a>
   );

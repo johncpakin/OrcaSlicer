@@ -25,7 +25,7 @@ import { InspectorProvider } from '../inspector/PartPrintInspector';
 import { useInspector } from '../inspector/context';
 import { ConfirmDialog } from '../inspector/dialogs';
 import { DuplicatesDialog, ImportDialog, NameDialog, droppedFiles } from './dialogs';
-import { activeFilters, browsing, childFolders, chipFacets, collectionScope, filtered, folderCounts, folderName, folderPath, INITIAL, recentFromJournal, smartById, soleRoot, type LibState, type Sort, type TileSize } from './logic';
+import { activeFilters, browsing, childFolders, chipFacets, collectionScope, filtered, folderCounts, folderName, folderPath, INITIAL, smartById, soleRoot, type LibState, type Sort, type TileSize } from './logic';
 import { moveToCollection, setFavorite } from './persist';
 import { FolderCard, FolderRow, PARTS_DRAG, PartCard, PartRow, RecentRail, type CardActions, type FolderActions, type FolderInfo } from './Results';
 import { Sidebar, type ScanProgress } from './Sidebar';
@@ -50,7 +50,6 @@ export function LibraryPage() {
   );
 }
 
-const OPENED_KEY = 'orca2.libopened';   // ids of the parts opened lately, newest first (this computer only)
 type Dlg = null | { kind: 'import'; files?: File[] } | { kind: 'newColl'; parts?: Part[] } | { kind: 'rename'; part: Part } | { kind: 'dups' } | { kind: 'unwatch'; i: number };
 
 function LibraryScreen({ model: m, sample, refresh }: { model: Model; sample: boolean; refresh: () => void }) {
@@ -92,12 +91,8 @@ function LibraryScreen({ model: m, sample, refresh }: { model: Model; sample: bo
   }, [browse, m, coll, counts, root]);
   // with one main folder it is the Library itself, so it is not repeated in the path
   const trail = coll ? folderPath(m, coll.id).filter((c) => c.id !== root?.id || c.id === coll.id) : [];
-  // the Library's front page: folders, then what was printed, sliced and opened lately
+  // the Library's front page: its folders, then the parts that sit directly in it
   const home = browse && st.coll === 'all';
-  const recent = useMemo(() => (home ? recentFromJournal(m) : { printed: [], sliced: [] }), [home, m]);
-  const [lately, setOpened] = useState<string[]>(() => { try { const v = JSON.parse(store(OPENED_KEY) ?? '[]'); return Array.isArray(v) ? v.map(String) : []; } catch { return []; } });
-  const openedParts = home ? lately.map((id) => m.partById(id)).filter((p): p is Part => !!p).slice(0, 12) : [];
-  const shelves = [{ id: 'printed', title: 'Recently printed', parts: recent.printed }, { id: 'sliced', title: 'Recently sliced', parts: recent.sliced }, { id: 'opened', title: 'Recently opened', parts: openedParts }].filter((x) => x.parts.length > 0);
   const canGoDeep = st.coll === 'all' || !!coll;
   const openFolder = (id: string) => { set({ coll: id }); results.current?.scrollTo({ top: 0 }); };
 
@@ -203,7 +198,6 @@ function LibraryScreen({ model: m, sample, refresh }: { model: Model; sample: bo
   const folderKey = (w: WatchFolder, i: number) => w.id ?? String(i);
 
   const openPart = (id: string) => {
-    if (!id.startsWith('job:')) setOpened((cur) => { const next = [id, ...cur.filter((x) => x !== id)].slice(0, 24); store(OPENED_KEY, JSON.stringify(next)); return next; });
     inspector.openPart(id, { list: list.map((p) => p.id) });
   };
   const clearFilters = () => set({ format: [], printed: null, material: null, printer: null, tag: null, q: '' });
@@ -403,14 +397,7 @@ function LibraryScreen({ model: m, sample, refresh }: { model: Model; sample: bo
                     <div className={`part-grid folder-grid tile-${st.tile}`}>{folders.map((f) => <FolderCard key={f.c.id} f={f} a={folderActions} />)}</div>
                   </>
                 )}
-                {shelves.map((x) => (
-                  <section key={x.id} className="lib-shelf">
-                    <div className="eyebrow lib-sect row"><span className="grow">{x.title}</span>
-                      {x.id === 'printed' && <button type="button" className="crumb" onClick={() => set({ coll: 'recent' })}>See all</button>}</div>
-                    <div className={`part-grid one-row tile-${st.tile}`}>{x.parts.map((p) => <PartCard key={p.id} a={actions} p={p} q="" />)}</div>
-                  </section>
-                ))}
-                {(folders.length > 0 || shelves.length > 0) && list.length > 0 && <div className="eyebrow lib-sect">{home && root ? `Loose in ${root.name}` : 'Parts'}</div>}
+                {folders.length > 0 && list.length > 0 && <div className="eyebrow lib-sect">{home && root ? `Loose in ${root.name}` : 'Parts'}</div>}
                 {(list.length > 0 || !folders.length) && (
                   <div className={`part-grid tile-${st.tile}`}>
                     {list.length ? list.map((p) => <PartCard key={p.id} a={actions} p={p} match={matches[p.id]} q={st.q} />) : emptyView}

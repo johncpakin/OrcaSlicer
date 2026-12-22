@@ -84,18 +84,6 @@ export function soleRoot(m: Model) {
   return tops.length === 1 ? tops[0] : null;
 }
 
-/** Recently printed and recently sliced parts (newest first, each part once), from the journal. */
-export function recentFromJournal(m: Model, limit = 12) {
-  const printed: Part[] = [], sliced: Part[] = [], seenP = new Set<string>(), seenS = new Set<string>();
-  [...m.data.journal].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).forEach((e) => {
-    const p = m.partById((e as { libPartId?: string }).libPartId ?? e.partId) ?? m.partById(e.partId);
-    if (!p || p.id.startsWith('job:')) return;
-    const [list, seen] = e.type === 'print' ? [printed, seenP] : [sliced, seenS];
-    if (!seen.has(p.id) && list.length < limit) { seen.add(p.id); list.push(p); }
-  });
-  return { printed, sliced };
-}
-
 /** A collection's path from the top: [top-level, …, itself]. */
 export function folderPath(m: Model, id: string) {
   const byId = new Map(m.data.collections.map((c) => [c.id, c]));

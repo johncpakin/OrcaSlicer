@@ -48,8 +48,15 @@
   .part-card .body { padding: 9px 12px 11px; gap: 5px; }
   .part-card .vcount { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--fg-3); background: var(--panel-2); padding: 1px 6px; border-radius: var(--r-pill); flex: none; }
   .part-card .name .fav { color: var(--warn); flex: none; margin-left: auto; }
-  .part-card .meta { flex-wrap: nowrap; overflow: hidden; }
-  .part-card .meta > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* the card's second line: file type and size on the left, the last print in words on the right. A fact that is not
+     known is left out, so the line never carries a placeholder. */
+  .part-card .meta { flex-wrap: nowrap; overflow: hidden; gap: var(--sp-2); min-height: 20px; }
+  .part-card .meta .facts { flex: none; font-size: var(--fs-0); }
+  .part-card .meta .last { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-ui); font-size: var(--fs-1); color: var(--fg-2); }
+  /* tags sit on the picture, so a card with tags is no taller than one without; they step aside for the hover actions */
+  .part-card .thumb .corner.bl { top: auto; bottom: 8px; max-width: calc(100% - 16px); overflow: hidden; }
+  .part-card .thumb .corner.bl .tag { background: var(--panel); border: 1px solid var(--line-strong); color: var(--fg); box-shadow: var(--sh-1); }
+  .part-card:hover .thumb .corner.bl, .part-card:focus-within .thumb .corner.bl { visibility: hidden; }
   .part-card .tags { flex-wrap: wrap; overflow: hidden; height: 20px; align-items: center; }
   .part-card .tags .kind { flex: none; margin-right: 4px; }
   .part-card .match { font-size: var(--fs-1); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 20px; line-height: var(--lh-box-20); }
@@ -93,32 +100,31 @@
   .lib-crumbs .crumb:hover { color: var(--fg); background: var(--panel-2); }
   .lib-sect { margin: 0 0 var(--sp-2); }
   .lib-grid .folder-grid { margin-bottom: var(--sp-5); }
-  /* a folder tile is a part tile with a folder's tab on its top-left corner: the same family, told apart at a glance */
-  .folder-card { position: relative; display: flex; flex-direction: column; overflow: visible; margin-top: 10px; border-top-left-radius: 0; color: inherit; text-decoration: none; transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard); }
-  .folder-card::before { content: ""; position: absolute; left: -1px; top: -10px; width: 40%; height: 10px; box-sizing: border-box; background: var(--panel-2); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-2) var(--r-2) 0 0; transition: border-color var(--dur-fast) var(--ease-standard); }
-  .folder-card:hover::before { border-color: var(--line-strong); }
-  .folder-card.drop-over::before { border-color: var(--accent); background: var(--accent-soft); }
-  .folder-card .folder-preview { border-top-right-radius: inherit; }
+  /* a folder in the grid view is a slim row, not a picture tile: an icon, its name and count, and a few small pictures
+     of what is inside. Folders and parts differ in shape, so neither needs decoration to be told apart. */
+  .folder-card { display: flex; flex-direction: row; align-items: center; gap: var(--sp-3); min-height: 60px; padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2); color: inherit; text-decoration: none; transition: border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard); }
+  .folder-card .folder-ico { width: 44px; aspect-ratio: 1; flex: none; display: grid; place-items: center; border-radius: var(--r-1); background: var(--accent-soft); color: var(--accent); }
+  .folder-card > .ic { color: var(--fg-3); flex: none; transition: transform var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard); }
+  .folder-card .folder-ico { transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard); }
   .lib-crumbs .crumb, .lib-sect .crumb { border: 0; background: none; }
   .lib-sect .crumb { padding: 2px var(--sp-1); border-radius: var(--r-1); font: inherit; font-size: var(--fs-1); text-transform: none; letter-spacing: 0; color: var(--accent); cursor: pointer; }
   .lib-sect .crumb:hover { text-decoration: underline; }
   /* a shelf: one row of parts, as many as fit */
   .lib-shelf { margin-bottom: var(--sp-5); }
   .lib-grid .part-grid.one-row { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; padding: 3px 3px 0; margin: -3px -3px 0; }
-  .folder-card:hover { text-decoration: none; transform: translateY(-1px); }
+  /* pointing at a folder: its border and icon go to the accent and the chevron steps forward, so it is plain which row
+     the pointer is on. Only the hovered row is coloured. */
+  .card.folder-card:hover, .card.folder-card:focus-visible { text-decoration: none; background: var(--panel-2); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .folder-card:hover .folder-ico, .folder-card:focus-visible .folder-ico { background: var(--accent); color: var(--accent-fg); }
+  .folder-card:hover > .ic, .folder-card:focus-visible > .ic { color: var(--accent); transform: translateX(3px); }
   .folder-card.drop-over, .folder-row.drop-over { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
-  .folder-preview { aspect-ratio: 3 / 2; display: grid; gap: 2px; background: var(--panel-2); color: var(--fg-3); overflow: hidden; }
-  .folder-preview.n0 { place-items: center; }
-  .folder-preview.n0 .ic { width: 36px; height: 36px; }
-  .folder-preview.n2 { grid-template-columns: 1fr 1fr; }
-  .folder-preview.n3, .folder-preview.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-  .folder-preview.n3 > :first-child { grid-row: 1 / 3; }
-  .folder-preview .thumb { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; min-height: 0; }
-  .folder-card .body { padding: 9px 12px 11px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .folder-preview { display: flex; gap: 2px; flex: none; }
+  .folder-card .folder-preview .thumb:nth-child(n+4) { display: none; }
+  .folder-card .folder-preview .thumb { flex: none; width: 44px; height: 44px; aspect-ratio: auto; border-radius: var(--r-1); min-height: 0; }
+  .folder-card .body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .folder-card .name { display: flex; align-items: center; gap: var(--sp-2); font-weight: var(--fw-semibold); min-width: 0; }
-  .folder-card .name .ic { color: var(--fg-3); flex: none; }
   .folder-card .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .folder-card .meta { font-size: var(--fs-1); color: var(--fg-3); }
+  .folder-card .meta { font-size: var(--fs-1); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .folder-list { border-bottom: 1px solid var(--line); }
   .folder-row { cursor: pointer; }
   .folder-row .folder-ico { width: 44px; aspect-ratio: 1; flex: none; display: grid; place-items: center; border-radius: var(--r-1); background: var(--panel-2); color: var(--fg-3); }
@@ -225,6 +231,8 @@
   .lib-grid .part-grid.tile-sm { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--sp-3); }
   .lib-grid .part-grid.tile-md { grid-template-columns: repeat(auto-fill, minmax(224px, 1fr)); }
   .lib-grid .part-grid.tile-lg { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--sp-5); }
+  /* folder rows keep one width whatever the tile size chosen for parts */
+  .lib-grid .part-grid.folder-grid { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: var(--sp-2) var(--sp-3); }
   .part-grid.tile-sm .part-card .body { padding: 7px 10px 9px; gap: 3px; }
   .part-grid.tile-sm .part-card .name { font-size: var(--fs-2); }
   .part-grid.tile-sm .part-card .tags, .part-grid.tile-sm .part-card .match { display: none; }
